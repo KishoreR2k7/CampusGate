@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  6,
+                       "mcp_restaurant_id":  "mcp-bit-06",
+                       "name":  "Wok \u0026 Dragon Tamil Chinese",
+                       "cuisine":  "Chinese, Fast Food",
+                       "veg_only":  false,
+                       "lat":  11.5116,
+                       "lng":  77.2914,
+                       "avg_prep_min":  19,
+                       "rating":  4.3,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Wok",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  51,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-1",
+                      "name":  "Chicken Fried Rice",
+                      "price":  140,
+                      "is_veg":  false,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  52,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-2",
+                      "name":  "Egg Schezwan Fried Rice",
+                      "price":  125,
+                      "is_veg":  false,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  53,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-3",
+                      "name":  "Veg Hakka Noodles",
+                      "price":  115,
+                      "is_veg":  true,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  54,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-4",
+                      "name":  "Chicken Schezwan Noodles",
+                      "price":  150,
+                      "is_veg":  false,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  55,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-5",
+                      "name":  "Gobi Manchurian Dry",
+                      "price":  110,
+                      "is_veg":  true,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  56,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-6",
+                      "name":  "Chilli Paneer Gravy",
+                      "price":  135,
+                      "is_veg":  true,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  57,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-7",
+                      "name":  "Chilli Chicken Dry",
+                      "price":  155,
+                      "is_veg":  false,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  58,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-8",
+                      "name":  "Veg Spring Rolls (4 pcs)",
+                      "price":  95,
+                      "is_veg":  true,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  59,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-9",
+                      "name":  "Sweet Corn Veg Soup",
+                      "price":  75,
+                      "is_veg":  true,
+                      "category":  "Soups",
+                      "available":  true
+                  },
+                  {
+                      "id":  60,
+                      "restaurant_id":  6,
+                      "mcp_item_id":  "mcp-bit-06-item-10",
+                      "name":  "Chicken Lollipop (4 pcs)",
+                      "price":  160,
+                      "is_veg":  false,
+                      "category":  "Starters",
+                      "available":  true
+                  }
+              ]
+}

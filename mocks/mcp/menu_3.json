@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  3,
+                       "mcp_restaurant_id":  "mcp-bit-03",
+                       "name":  "Kongu Thalappakatti Biryani",
+                       "cuisine":  "Biryani, South Indian",
+                       "veg_only":  false,
+                       "lat":  11.4976,
+                       "lng":  77.2798,
+                       "avg_prep_min":  20,
+                       "rating":  4.4,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Kongu",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  21,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-1",
+                      "name":  "Seeraga Samba Chicken Biryani",
+                      "price":  170,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  22,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-2",
+                      "name":  "Chicken Biryani Mini Pack",
+                      "price":  115,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  23,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-3",
+                      "name":  "Egg Biryani + Boiled Egg",
+                      "price":  110,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  24,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-4",
+                      "name":  "Mutton Biryani Half",
+                      "price":  220,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  25,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-5",
+                      "name":  "Mushroom Biryani Bowl",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  26,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-6",
+                      "name":  "Paneer Dum Biryani",
+                      "price":  155,
+                      "is_veg":  true,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  27,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-7",
+                      "name":  "Chicken 65 Boneless (Half)",
+                      "price":  130,
+                      "is_veg":  false,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  28,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-8",
+                      "name":  "Gobi 65 Crispy",
+                      "price":  105,
+                      "is_veg":  true,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  29,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-9",
+                      "name":  "Bread Halwa Cup",
+                      "price":  60,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  30,
+                      "restaurant_id":  3,
+                      "mcp_item_id":  "mcp-bit-03-item-10",
+                      "name":  "Onion Raita + Salna Extra",
+                      "price":  35,
+                      "is_veg":  true,
+                      "category":  "Sides",
+                      "available":  true
+                  }
+              ]
+}

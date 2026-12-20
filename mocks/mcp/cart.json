@@ -1,0 +1,9 @@
+{
+    "cartId":  "mcp-mock-cart-001",
+    "currency":  "INR",
+    "status":  "ACTIVE",
+    "simulated":  true,
+    "items":  [
+
+              ]
+}

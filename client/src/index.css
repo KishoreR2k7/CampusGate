@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+    color: #1F2328;
+    background-color: #FFF3EA;
+  }
+}

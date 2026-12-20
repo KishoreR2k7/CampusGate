@@ -1,0 +1,14 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.git/
+.env
+.env.*
+!.env.example
+!.env.prod.example
+*.log
+e2e/
+test-results/
+playwright-report/
+server/src/tests/

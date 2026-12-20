@@ -1,0 +1,18 @@
+{
+    "coupons":  [
+                    {
+                        "code":  "GATEWIN10",
+                        "title":  "Campus Gate Window Nudge ₹10 Off",
+                        "discountAmount":  10,
+                        "minOrderValue":  100,
+                        "mode":  "window"
+                    },
+                    {
+                        "code":  "COMBOFREE",
+                        "title":  "Combo Run ₹0 Gate Delivery",
+                        "discountAmount":  0,
+                        "minOrderValue":  120,
+                        "mode":  "combo_run"
+                    }
+                ]
+}

@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  9,
+                       "mcp_restaurant_id":  "mcp-bit-09",
+                       "name":  "Madurai Famous Jigarthanda \u0026 Juice",
+                       "cuisine":  "Juice, Dessert",
+                       "veg_only":  true,
+                       "lat":  11.4922,
+                       "lng":  77.2598,
+                       "avg_prep_min":  9,
+                       "rating":  4.7,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Madurai",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  81,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-1",
+                      "name":  "Special Madurai Jigarthanda",
+                      "price":  95,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  82,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-2",
+                      "name":  "Classic Jigarthanda Regular",
+                      "price":  75,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  83,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-3",
+                      "name":  "Basundi Ice Cream Cup",
+                      "price":  85,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  84,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-4",
+                      "name":  "Nannari Sarbath Lemon",
+                      "price":  40,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  85,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-5",
+                      "name":  "Muskmelon Fresh Juice",
+                      "price":  50,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  86,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-6",
+                      "name":  "Avocado Honey Shake",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Shakes",
+                      "available":  true
+                  },
+                  {
+                      "id":  87,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-7",
+                      "name":  "Tender Coconut Shake",
+                      "price":  90,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  88,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-8",
+                      "name":  "Falooda Royal Glass",
+                      "price":  125,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  89,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-9",
+                      "name":  "Dry Fruit Lassi",
+                      "price":  100,
+                      "is_veg":  true,
+                      "category":  "Beverages",
+                      "available":  true
+                  },
+                  {
+                      "id":  90,
+                      "restaurant_id":  9,
+                      "mcp_item_id":  "mcp-bit-09-item-10",
+                      "name":  "Paneer Puff + Lime Juice",
+                      "price":  70,
+                      "is_veg":  true,
+                      "category":  "Snacks",
+                      "available":  true
+                  }
+              ]
+}

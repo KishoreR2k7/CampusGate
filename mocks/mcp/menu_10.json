@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  10,
+                       "mcp_restaurant_id":  "mcp-bit-10",
+                       "name":  "Salem RR Parotta \u0026 Dragon",
+                       "cuisine":  "Parotta, Chinese",
+                       "veg_only":  false,
+                       "lat":  11.4903,
+                       "lng":  77.2572,
+                       "avg_prep_min":  18,
+                       "rating":  4.2,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Salem",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  91,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-1",
+                      "name":  "Veechu Parotta (2 pcs) + Gravy",
+                      "price":  90,
+                      "is_veg":  true,
+                      "category":  "Parotta",
+                      "available":  true
+                  },
+                  {
+                      "id":  92,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-2",
+                      "name":  "Mutton Kothu Parotta",
+                      "price":  185,
+                      "is_veg":  false,
+                      "category":  "Parotta",
+                      "available":  true
+                  },
+                  {
+                      "id":  93,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-3",
+                      "name":  "Chicken Fried Rice + Manchurian",
+                      "price":  165,
+                      "is_veg":  false,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  94,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-4",
+                      "name":  "Veg Schezwan Fried Rice",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  95,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-5",
+                      "name":  "Egg Noodles Classic",
+                      "price":  115,
+                      "is_veg":  false,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  96,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-6",
+                      "name":  "Paneer Fried Rice",
+                      "price":  140,
+                      "is_veg":  true,
+                      "category":  "Chinese",
+                      "available":  true
+                  },
+                  {
+                      "id":  97,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-7",
+                      "name":  "Ceylon Egg Parotta",
+                      "price":  125,
+                      "is_veg":  false,
+                      "category":  "Parotta",
+                      "available":  true
+                  },
+                  {
+                      "id":  98,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-8",
+                      "name":  "Chicken Shawarma Plate",
+                      "price":  150,
+                      "is_veg":  false,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  99,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-9",
+                      "name":  "Crispy Corn Pepper",
+                      "price":  110,
+                      "is_veg":  true,
+                      "category":  "Starters",
+                      "available":  true
+                  },
+                  {
+                      "id":  100,
+                      "restaurant_id":  10,
+                      "mcp_item_id":  "mcp-bit-10-item-10",
+                      "name":  "Gulab Jamun (2 pcs)",
+                      "price":  55,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  }
+              ]
+}

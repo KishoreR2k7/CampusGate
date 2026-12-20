@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  4,
+                       "mcp_restaurant_id":  "mcp-bit-04",
+                       "name":  "Kovai Pazhamudir Fresh Juice",
+                       "cuisine":  "Juice, Shakes, Snacks",
+                       "veg_only":  true,
+                       "lat":  11.4986,
+                       "lng":  77.2775,
+                       "avg_prep_min":  10,
+                       "rating":  4.6,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Kovai",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  31,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-1",
+                      "name":  "Fresh Watermelon Juice",
+                      "price":  45,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  32,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-2",
+                      "name":  "Pomegranate Pure Juice",
+                      "price":  90,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  33,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-3",
+                      "name":  "Sathukudi Mosambi Juice",
+                      "price":  55,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  34,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-4",
+                      "name":  "Mango Thick Milkshake",
+                      "price":  95,
+                      "is_veg":  true,
+                      "category":  "Shakes",
+                      "available":  true
+                  },
+                  {
+                      "id":  35,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-5",
+                      "name":  "Oreo Cold Shake",
+                      "price":  110,
+                      "is_veg":  true,
+                      "category":  "Shakes",
+                      "available":  true
+                  },
+                  {
+                      "id":  36,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-6",
+                      "name":  "Rose Milk Chill Bottle",
+                      "price":  40,
+                      "is_veg":  true,
+                      "category":  "Beverages",
+                      "available":  true
+                  },
+                  {
+                      "id":  37,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-7",
+                      "name":  "ABC Detox Juice",
+                      "price":  85,
+                      "is_veg":  true,
+                      "category":  "Juice",
+                      "available":  true
+                  },
+                  {
+                      "id":  38,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-8",
+                      "name":  "Cut Fruit Bowl",
+                      "price":  75,
+                      "is_veg":  true,
+                      "category":  "Healthy",
+                      "available":  true
+                  },
+                  {
+                      "id":  39,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-9",
+                      "name":  "Veg Cheese Sandwich",
+                      "price":  90,
+                      "is_veg":  true,
+                      "category":  "Snacks",
+                      "available":  true
+                  },
+                  {
+                      "id":  40,
+                      "restaurant_id":  4,
+                      "mcp_item_id":  "mcp-bit-04-item-10",
+                      "name":  "Chocolate Brownie Shake",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Shakes",
+                      "available":  true
+                  }
+              ]
+}

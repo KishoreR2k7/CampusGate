@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  5,
+                       "mcp_restaurant_id":  "mcp-bit-05",
+                       "name":  "Ibaco \u0026 Cream Scoop Sathy",
+                       "cuisine":  "Dessert, Ice Cream",
+                       "veg_only":  true,
+                       "lat":  11.5105,
+                       "lng":  77.2905,
+                       "avg_prep_min":  12,
+                       "rating":  4.7,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Ibaco",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  41,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-1",
+                      "name":  "Belgian Dark Chocolate Scoop",
+                      "price":  115,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  42,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-2",
+                      "name":  "Death By Chocolate Sundae",
+                      "price":  145,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  43,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-3",
+                      "name":  "Mango Alphanso Ice Cream Tub",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  44,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-4",
+                      "name":  "Hot Brownie + Vanilla Scoop",
+                      "price":  135,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  45,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-5",
+                      "name":  "KitKat Crunch Thickshake",
+                      "price":  130,
+                      "is_veg":  true,
+                      "category":  "Shakes",
+                      "available":  true
+                  },
+                  {
+                      "id":  46,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-6",
+                      "name":  "Butterscotch Praline Cup",
+                      "price":  105,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  47,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-7",
+                      "name":  "Strawberry Cheesecake Scoop",
+                      "price":  125,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  48,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-8",
+                      "name":  "Choco Lava Cake",
+                      "price":  90,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  49,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-9",
+                      "name":  "Waffle Stick Nutella",
+                      "price":  110,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  50,
+                      "restaurant_id":  5,
+                      "mcp_item_id":  "mcp-bit-05-item-10",
+                      "name":  "Cold Coffee Ice Cream Float",
+                      "price":  100,
+                      "is_veg":  true,
+                      "category":  "Beverages",
+                      "available":  true
+                  }
+              ]
+}

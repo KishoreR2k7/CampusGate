@@ -1,0 +1,117 @@
+{
+    "restaurant":  {
+                       "id":  8,
+                       "mcp_restaurant_id":  "mcp-bit-08",
+                       "name":  "Dindigul Venu Biryani Hub",
+                       "cuisine":  "Biryani, Grill",
+                       "veg_only":  false,
+                       "lat":  11.491,
+                       "lng":  77.2585,
+                       "avg_prep_min":  22,
+                       "rating":  4.4,
+                       "image_url":  "https://placehold.co/320x200/FFF3EA/E8650A?text=Dindigul",
+                       "availabilityStatus":  "OPEN"
+                   },
+    "items":  [
+                  {
+                      "id":  71,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-1",
+                      "name":  "Venu Chicken Dum Biryani",
+                      "price":  175,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  72,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-2",
+                      "name":  "Kuska + Chicken Chukka",
+                      "price":  125,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  73,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-3",
+                      "name":  "Egg Dum Biryani",
+                      "price":  115,
+                      "is_veg":  false,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  74,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-4",
+                      "name":  "Veg Jackfruit Biryani",
+                      "price":  120,
+                      "is_veg":  true,
+                      "category":  "Biryani",
+                      "available":  true
+                  },
+                  {
+                      "id":  75,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-5",
+                      "name":  "Al-Faham Quarter Chicken",
+                      "price":  180,
+                      "is_veg":  false,
+                      "category":  "Grill",
+                      "available":  true
+                  },
+                  {
+                      "id":  76,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-6",
+                      "name":  "Grill Chicken Half",
+                      "price":  210,
+                      "is_veg":  false,
+                      "category":  "Grill",
+                      "available":  true
+                  },
+                  {
+                      "id":  77,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-7",
+                      "name":  "Garlic Naan (2 pcs) + Paneer",
+                      "price":  140,
+                      "is_veg":  true,
+                      "category":  "Combos",
+                      "available":  true
+                  },
+                  {
+                      "id":  78,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-8",
+                      "name":  "Pepper Egg Fry (2 pcs)",
+                      "price":  65,
+                      "is_veg":  false,
+                      "category":  "Sides",
+                      "available":  true
+                  },
+                  {
+                      "id":  79,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-9",
+                      "name":  "Elaneer Payasam Cup",
+                      "price":  80,
+                      "is_veg":  true,
+                      "category":  "Dessert",
+                      "available":  true
+                  },
+                  {
+                      "id":  80,
+                      "restaurant_id":  8,
+                      "mcp_item_id":  "mcp-bit-08-item-10",
+                      "name":  "Mint Lime Soda",
+                      "price":  45,
+                      "is_veg":  true,
+                      "category":  "Beverages",
+                      "available":  true
+                  }
+              ]
+}
