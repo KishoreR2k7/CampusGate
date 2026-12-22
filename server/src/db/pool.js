@@ -16,12 +16,15 @@ export function buildMysqlConnectionConfig({ multipleStatements = false } = {}) 
     };
   }
 
-  return {
+  const cfg = {
     ...base,
     host: env.db.host,
     port: env.db.port,
-    ssl: { rejectUnauthorized: false },
   };
+  if (env.db.sslEnabled) {
+    cfg.ssl = { rejectUnauthorized: false };
+  }
+  return cfg;
 }
 
 export const pool = mysql.createPool({

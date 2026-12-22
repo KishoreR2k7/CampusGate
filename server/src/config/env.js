@@ -13,9 +13,11 @@ export const env = {
     database: process.env.MYSQL_DATABASE || 'campusgate',
     user: process.env.MYSQL_USER || 'campusgate',
     password: process.env.MYSQL_PASSWORD || 'campusgate_pass',
+    sslEnabled: (process.env.DB_SSL ?? 'true').toLowerCase() !== 'false',
   },
   seedOnEmpty: (process.env.SEED_ON_EMPTY ?? 'false').toLowerCase() === 'true',
   cookieSecure: process.env.COOKIE_SECURE || 'auto',
+  cookieSameSite: process.env.COOKIE_SAME_SITE || 'auto',
   jwtSecret: process.env.JWT_SECRET || 'campusgate-dev-jwt-secret',
   jwtRefreshSecret:
     process.env.JWT_REFRESH_SECRET || `${process.env.JWT_SECRET || 'campusgate-dev-jwt-secret'}:refresh`,

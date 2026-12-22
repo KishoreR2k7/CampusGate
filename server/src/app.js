@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { isOriginAllowed, parseAllowedOrigins } from './utils/cors.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import {
@@ -33,25 +34,13 @@ export function createApp() {
       hsts: process.env.COOKIE_SECURE === 'true',
     })
   );
-  const allowedOrigins = env.clientOrigin.split(',').map((s) => s.trim());
   app.use(
     cors((req, cb) => {
       const origin = req.headers.origin;
-      if (!origin || allowedOrigins.includes(origin)) {
+      const allowedOrigins = parseAllowedOrigins(env.clientOrigin);
+      const forwardedHost = req.headers['x-forwarded-host'] || req.headers.host || '';
+      if (isOriginAllowed(origin, allowedOrigins, forwardedHost)) {
         return cb(null, { origin: true, credentials: true });
-      }
-      try {
-        const originHost = new URL(origin).host;
-        const forwardedHost = String(
-          req.headers['x-forwarded-host'] || req.headers.host || ''
-        )
-          .split(',')[0]
-          .trim();
-        if (forwardedHost && originHost === forwardedHost) {
-          return cb(null, { origin: true, credentials: true });
-        }
-      } catch {
-        // invalid Origin URL falls through to reject
       }
       return cb(new Error('CORS origin not allowed'));
     })

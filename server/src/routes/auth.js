@@ -43,22 +43,44 @@ const otpVerifySchema = z.object({
   otp: z.string().length(6),
 });
 
-function setRefreshCookie(req, res, refreshToken) {
+function getRefreshCookieOptions(req, { forClear = false } = {}) {
   const forceBool = String(env.cookieSecure || '').toLowerCase();
-  const isSecure =
+  const isHttps =
     forceBool === 'true'
       ? true
       : forceBool === 'false'
       ? false
       : Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
 
-  res.cookie('cg_refresh', refreshToken, {
+  const forcedSameSite = String(env.cookieSameSite || 'auto').toLowerCase();
+  let sameSite = ['lax', 'strict', 'none'].includes(forcedSameSite) ? forcedSameSite : null;
+  if (!sameSite) {
+    const origin = req.headers.origin;
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim();
+    let crossSite = false;
+    if (origin && reqHost) {
+      try {
+        crossSite = new URL(origin).host !== reqHost;
+      } catch {
+        crossSite = false;
+      }
+    }
+    sameSite = isHttps && crossSite ? 'none' : 'lax';
+  }
+
+  const base = {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: isSecure,
+    sameSite,
+    secure: sameSite === 'none' ? true : isHttps,
     path: '/api/auth',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  };
+  return forClear ? base : { ...base, maxAge: 7 * 24 * 60 * 60 * 1000 };
+}
+
+function setRefreshCookie(req, res, refreshToken) {
+  res.cookie('cg_refresh', refreshToken, getRefreshCookieOptions(req));
 }
 
 authRouter.get('/config', (_req, res) => {
@@ -149,6 +171,6 @@ authRouter.post('/refresh', async (req, res, next) => {
 });
 
 authRouter.post('/logout', async (req, res) => {
-  res.clearCookie('cg_refresh', { path: '/api/auth' });
+  res.clearCookie('cg_refresh', getRefreshCookieOptions(req, { forClear: true }));
   res.json({ ok: true });
 });

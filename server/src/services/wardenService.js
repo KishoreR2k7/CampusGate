@@ -5,6 +5,7 @@ import { processUncollectedOrders } from '../jobs/scheduler.js';
 import { emitToRoom } from '../realtime/socket.js';
 import { audit } from '../utils/audit.js';
 import { haversine } from '../utils/geo.js';
+import { getNow } from '../utils/demoClock.js';
 import { toCampusDateParts } from './windowService.js';
 
 export class WardenServiceError extends Error {
@@ -28,7 +29,7 @@ function csvCell(val) {
  * NEVER joins order_items, menu_items, or restaurants.
  */
 export async function getWardenTonight(campusId) {
-  const todayIst = toCampusDateParts(new Date()).isoDate;
+  const todayIst = toCampusDateParts(getNow()).isoDate;
 
   const [wiRows] = await pool.query(
     `SELECT wi.id, wi.date, wi.status, w.label, w.start_time, w.end_time
@@ -67,8 +68,8 @@ export async function getWardenTonight(campusId) {
      LEFT JOIN handoffs h ON h.order_id = o.id
      WHERE o.campus_id = ? ${windowClause}
      GROUP BY o.id
-     ORDER BY FIELD(o.status, 'uncollected', 'at_gate', 'picked_up', 'batched', 'paid', 'collected', 'fallback', 'cancelled'), o.id DESC
-     LIMIT 250`,
+     ORDER BY FIELD(o.status, 'uncollected', 'at_gate', 'collected', 'picked_up', 'batched', 'paid', 'fallback', 'cancelled'), o.id DESC
+     LIMIT 500`,
     params
   );
 

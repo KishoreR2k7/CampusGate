@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-import { getAccessToken } from '../api/http';
+import { API_URL, getAccessToken } from '../api/http';
 import { useAuth } from '../context/AuthContext';
 
 let sharedSocket = null;
@@ -9,6 +9,10 @@ let sharedToken = null;
 function resolveSocketUrl() {
   if (import.meta.env.VITE_SOCKET_URL) {
     return import.meta.env.VITE_SOCKET_URL;
+  }
+  // When VITE_API_URL targets an external backend (e.g. Render), derive the origin automatically
+  if (API_URL && /^https?:\/\//i.test(API_URL)) {
+    return API_URL.replace(/\/api\/?$/i, '');
   }
   // Connect same-origin through Vite (/socket.io -> server:4000) or Nginx proxy (/socket.io/ -> server:4000)
   return undefined;

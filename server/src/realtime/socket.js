@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { pool } from '../db/pool.js';
+import { isOriginAllowed, parseAllowedOrigins } from '../utils/cors.js';
 
 let ioInstance = null;
 
@@ -16,16 +17,15 @@ export function emitToRoom(room, event, payload) {
 }
 
 export function initSocket(httpServer) {
-  const allowedOrigins = env.clientOrigin.split(',').map((s) => s.trim());
-
   const io = new Server(httpServer, {
     path: '/socket.io',
     cors: {
       origin(origin, cb) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        const allowedOrigins = parseAllowedOrigins(env.clientOrigin);
+        if (isOriginAllowed(origin, allowedOrigins) || env.nodeEnv !== 'production') {
           cb(null, true);
         } else {
-          cb(null, true); // allow Vite/Nginx proxied hosts cleanly in dev/demo
+          cb(new Error('CORS origin not allowed'));
         }
       },
       credentials: true,

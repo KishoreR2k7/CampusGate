@@ -55,3 +55,42 @@ What `deploy.sh` configures:
 4. **Private Access Only (`--no-allow-unauthenticated`)**: Only `TEAM_MEMBER` holds `roles/run.invoker`. For browser access:
    - Quick team proxy: `gcloud run services proxy campusgate-client --region=${REGION} --port=8080`
    - Or attach an **HTTPS Load Balancer + Identity-Aware Proxy (IAP)** in front of `campusgate-client` & `campusgate-server` for SSO team access.
+
+---
+
+## 3. Vercel (Frontend) + Render (Backend) Deployment
+
+Use this split architecture when hosting `/client` on **Vercel** and `/server` (REST API + Socket.IO + Cron) on **Render** backed by a managed **MySQL 8** database.
+
+### Architecture Overview
+- **Managed MySQL 8**: Host on **Aiven for MySQL** (Free plan), **TiDB Cloud Serverless**, or **Railway MySQL** (Render hosts PostgreSQL natively, not MySQL 8).
+- **Render Web Service (`/server`)**: Defined in [render.yaml](render.yaml). Auto-runs schema migrations (`server/src/db/migrations/`) and seeds demo data on first boot when `SEED_ON_EMPTY=true`.
+- **Vercel Static + SPA (`/client`)**: Configured via [vercel.json](vercel.json) (repo root) and [client/vercel.json](client/vercel.json) (if setting Root Directory to `client`). Supports SPA client-side routes via `rewrites` -> `/index.html`.
+
+### Step 1 — Create Managed MySQL 8 Database
+Create a MySQL 8 database (for example on **Aiven Free MySQL** or **Railway**) and note:
+- `DB_HOST`, `DB_PORT`, `MYSQL_DATABASE` (e.g. `campusgate`), `MYSQL_USER`, `MYSQL_PASSWORD`
+- Keep `DB_SSL=true` (required by managed cloud MySQL instances).
+
+### Step 2 — Deploy Backend on Render
+1. Push your latest commit to GitHub (`KishoreR2k7/CampusGate`).
+2. In **Render Dashboard -> New -> Blueprint** (or **New -> Web Service** using `render.yaml`), connect the GitHub repo:
+   - **Build Command**: `npm --prefix server ci`
+   - **Start Command**: `npm --prefix server start`
+   - **Health Check Path**: `/api/health`
+3. Fill the remaining Environment Variables in Render:
+   - `DB_HOST`, `DB_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`
+   - `CLIENT_ORIGIN` -> initially `*`, then update to your Vercel URL once deployed (e.g. `https://campus-gate.vercel.app,https://*.vercel.app`)
+   - `SWIGGY_MCP_CALLBACK_URL` -> `https://<your-render-service>.onrender.com/api/mcp/callback`
+   - Leave `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none` so cross-origin `httpOnly` refresh cookies work between Vercel (`*.vercel.app`) and Render (`*.onrender.com`).
+4. Verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok","db":true}`.
+
+> **Tip:** Render Free services spin down after 15 minutes of inactivity (~30s wake on first request, and scheduled cron stops while asleep). Use the Render **Starter** plan if you need continuous cron windows and instant Socket.IO connections.
+
+### Step 3 — Deploy Frontend on Vercel
+1. In **Vercel Dashboard -> Add New -> Project**, import the same GitHub repository:
+   - Leave **Root Directory** as `.` (repo root — uses [vercel.json](vercel.json)), **or** set Root Directory to `client` (make sure *"Include source files outside the Root Directory"* stays enabled so `@shared/economics.js` resolves).
+2. Add **Environment Variables** in Vercel:
+   - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+   - *(Optional)* `VITE_SOCKET_URL` = `https://<your-render-service>.onrender.com` (auto-derived from `VITE_API_URL` if omitted).
+3. Click **Deploy**, then update `CLIENT_ORIGIN` in Render to your exact Vercel URL (`https://<your-project>.vercel.app,https://<your-project>-*.vercel.app`).

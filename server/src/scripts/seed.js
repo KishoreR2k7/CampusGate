@@ -482,11 +482,15 @@ export async function seed({ closePool = true } = {}) {
     }
 
     // 7. 150 Paid Orders for tonight's window_instance (30% = 45 combo orders with 2 restaurants)
-    const [existingOrders] = await conn.query(
-      `SELECT COUNT(*) AS cnt FROM orders WHERE window_instance_id = ?`,
+    const [existingSeeded] = await conn.query(
+      `SELECT COUNT(*) AS cnt FROM orders WHERE window_instance_id = ? AND payment_ref LIKE 'UPI-SEED-%'`,
       [tonightWiId]
     );
-    if (existingOrders[0].cnt === 0) {
+    if (existingSeeded[0].cnt === 0) {
+      await conn.query(
+        `DELETE FROM orders WHERE window_instance_id = ? AND (payment_ref IS NULL OR payment_ref NOT LIKE 'UPI-SEED-%')`,
+        [tonightWiId]
+      );
       const clusterKeys = [1, 2, 3];
       for (let i = 0; i < 150; i++) {
         const isCombo = i < 45; // 45/150 = 30% combo orders with 2 restaurants

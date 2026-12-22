@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: campusgate-api
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix server ci
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: MOCK_MCP
+        value: "true"
+      - key: DEMO_MODE
+        value: "true"
+      - key: SEED_ON_EMPTY
+        value: "true"
+      - key: LLM_PROVIDER
+        value: none
+      - key: SWIGGY_MCP_URL
+        value: https://mcp.swiggy.com/food
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MCP_TOKEN_KEY
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: SWIGGY_MCP_CALLBACK_URL
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
