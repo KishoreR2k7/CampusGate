@@ -36,25 +36,20 @@ export function StudentTrackPage() {
   const orders = data?.orders || [];
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-[20px] font-bold text-ink">{t('track.listTitle')}</h1>
-        <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-            connected
-              ? 'bg-emerald-50 text-success border-success/20'
-              : 'bg-[#F6F7F9] text-muted border-line'
-          }`}
-        >
-          <span className={`w-1.5 h-1.5 rounded-full ${connected ? 'bg-success animate-pulse' : 'bg-muted'}`} />
+        <h1 className="text-[23px] font-extrabold tracking-[-0.6px] text-ink">
+          {t('track.listTitle')}
+        </h1>
+        <StatusChip color={connected ? 'green' : 'grey'}>
           {connected ? 'Live' : 'Sync'}
-        </span>
+        </StatusChip>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2.5">
-          <Skeleton className="h-24 w-full rounded-2xl" />
-          <Skeleton className="h-24 w-full rounded-2xl" />
+        <div className="space-y-3">
+          <Skeleton className="h-24 w-full rounded-[18px]" />
+          <Skeleton className="h-24 w-full rounded-[18px]" />
         </div>
       ) : orders.length === 0 ? (
         <EmptyState
@@ -63,31 +58,33 @@ export function StudentTrackPage() {
           hint={t('track.emptyHint')}
         />
       ) : (
-        orders.slice(0, 15).map((ord) => (
-          <Link key={ord.id} to={`/app/track/${ord.id}`} className="block">
-            <Card className="p-3.5 space-y-2 hover:border-accent transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-bold text-ink">Order #{ord.id}</span>
-                <StatusChip color={statusTone(ord.status)}>
-                  {ord.status.replace('_', ' ')}
-                </StatusChip>
-              </div>
-              <div className="flex items-center justify-between text-[12px] text-muted">
-                <span>{ord.window_label || ord.mode}</span>
-                <PriceText value={ord.total} />
-              </div>
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="text-ink font-semibold">
-                  OTP: <span className="text-accent tracking-wider font-mono">{ord.otp}</span>
-                </span>
-                <span className="inline-flex items-center gap-0.5 text-accent font-semibold">
-                  {t('track.trackLive')}
-                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </span>
-              </div>
-            </Card>
-          </Link>
-        ))
+        <div className="space-y-3">
+          {orders.slice(0, 15).map((ord) => (
+            <Link key={ord.id} to={`/app/track/${ord.id}`} className="block">
+              <Card className="p-4 space-y-2 hover:shadow-lift transition-all">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-bold text-ink">Order #{ord.id}</span>
+                  <StatusChip color={statusTone(ord.status)}>
+                    {ord.status.replace('_', ' ')}
+                  </StatusChip>
+                </div>
+                <div className="flex items-center justify-between text-[12px] text-muted">
+                  <span>{ord.window_label || ord.mode}</span>
+                  <PriceText value={ord.total} />
+                </div>
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-ink font-semibold">
+                    OTP <span className="text-accent tracking-wider font-mono">{ord.otp}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-ink font-semibold">
+                    {t('track.trackLive')}
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </Card>
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   );

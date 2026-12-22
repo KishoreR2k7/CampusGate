@@ -10,7 +10,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
 import {
   DEFAULT_ECONOMICS_CONFIG,
   breakEvenParcels,
@@ -20,7 +19,7 @@ import {
   perOrder,
 } from '@shared/economics.js';
 import { http } from '../../api/http';
-import { Badge, Button, Card, PriceText, useToast } from '../../components/ui';
+import { Button, Card, PriceText, StatusChip, useToast } from '../../components/ui';
 
 export function OpsSimulatorPage() {
   const { showToast } = useToast();
@@ -56,7 +55,7 @@ export function OpsSimulatorPage() {
     mutationFn: async () => (await http.put('/ops/economics-config', config)).data,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ops-economics-config'] });
-      showToast('Saved economics defaults to server config', 'success');
+      showToast('Saved economics defaults', 'success');
     },
     onError: (err) => showToast(err?.response?.data?.error?.message || 'Save failed', 'error'),
   });
@@ -66,111 +65,41 @@ export function OpsSimulatorPage() {
   const beStrict = breakEvenParcels(config);
   const beExact = exactBreakEvenParcels(config);
   const curve = contributionCurve(config, 8);
-  const isNearBreakEven = Math.abs(unit.contribution) <= 0.5;
+  const isBelowBreakEven = beExact ? parcelsPerRun < beExact : unit.contribution < 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-bold text-ink">O2 Economics Simulator</h1>
-          <p className="text-[13px] text-muted">
-            Interactive unit economics calculated live in-browser via shared <code>/shared/economics.js</code>.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setOrdersPerNight(150);
-              setParcelsPerRun(8);
-              setConfig(DEFAULT_ECONOMICS_CONFIG);
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset Blueprint Defaults
-          </Button>
-          <Button size="sm" disabled={saveMut.isPending} onClick={() => saveMut.mutate()}>
-            <Save className="w-3.5 h-3.5" />
-            Save Defaults
-          </Button>
-        </div>
+      <div>
+        <h1 className="text-[28px] font-extrabold tracking-[-1px] text-ink">Economics</h1>
+        <p className="text-[13px] text-muted">
+          Interactive unit economics calculated live via shared <code>/shared/economics.js</code>.
+        </p>
       </div>
 
-      {/* Live Output KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-muted uppercase">
-              Contribution / Order
-            </span>
-            {isNearBreakEven ? (
-              <Badge tone="warning">Break-even (~4 parcels)</Badge>
-            ) : unit.contribution >= 0 ? (
-              <Badge tone="success">Profitable</Badge>
-            ) : (
-              <Badge tone="neutral">Below break-even</Badge>
-            )}
-          </div>
-          <div
-            className={`text-[28px] font-bold ${
-              isNearBreakEven
-                ? 'text-warning'
-                : unit.contribution >= 0
-                ? 'text-success'
-                : 'text-red-600'
-            }`}
-          >
-            Rs {unit.contribution.toFixed(2)}
-          </div>
-          <div className="text-[12px] text-muted">
-            Break-even: {beExact ? `${beExact} parcels exact` : 'N/A'} (
-            {beStrict ? `>= Rs 0 at ${beStrict} parcels` : 'loss at <=50'})
-          </div>
-        </Card>
-
-        <Card className="p-4 space-y-1">
-          <div className="text-[12px] font-semibold text-muted uppercase">
-            1 Campus / Month (26 nights)
-          </div>
-          <div
-            className={`text-[28px] font-bold ${
-              monthStats.monthlyContribution >= 0 ? 'text-ink' : 'text-red-600'
-            }`}
-          >
-            Rs {monthStats.monthlyContribution.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[12px] text-muted">
-            {monthStats.totalOrders.toLocaleString('en-IN')} orders/month @ {parcelsPerRun} parcels/run
-          </div>
-        </Card>
-
-        <Card className="p-4 space-y-1 bg-tint/50 border-accent/25">
-          <div className="text-[12px] font-semibold text-accent uppercase">
-            25 Campuses Scale / Month
-          </div>
-          <div className="text-[28px] font-bold text-ink">
-            Rs {monthStats.per25CampusesContribution.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[12px] text-muted">
-            {(monthStats.totalOrders * 25).toLocaleString('en-IN')} campus gate orders/month
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Sliders */}
-        <Card className="lg:col-span-5 p-4 space-y-4">
-          <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
-            <SlidersHorizontal className="w-4 h-4 text-accent" />
-            Unit &amp; Scale Levers
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left: Nightly Assumptions Card matching Campus-Gate-UI */}
+        <Card className="lg:col-span-5 p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[20px] font-extrabold tracking-[-0.5px] text-ink">
+              Nightly assumptions
+            </h2>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setOrdersPerNight(150);
+                setParcelsPerRun(8);
+                setConfig(DEFAULT_ECONOMICS_CONFIG);
+              }}
+            >
+              Reset
+            </Button>
           </div>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[13px]">
+          <label className="block space-y-1.5">
+            <div className="flex justify-between text-[14px]">
               <span className="font-medium text-ink">Orders per night</span>
-              <span className="font-bold text-accent">{ordersPerNight}</span>
+              <b className="text-ink">{ordersPerNight}</b>
             </div>
             <input
               type="range"
@@ -180,14 +109,14 @@ export function OpsSimulatorPage() {
               value={ordersPerNight}
               onChange={(e) => setOrdersPerNight(Number(e.target.value))}
               aria-label="Orders per night"
-              className="w-full accent-[#E8650A]"
+              className="w-full accent-success cursor-pointer"
             />
           </label>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[13px]">
+          <label className="block space-y-1.5">
+            <div className="flex justify-between text-[14px]">
               <span className="font-medium text-ink">Parcels per run</span>
-              <span className="font-bold text-accent">{parcelsPerRun}</span>
+              <b className="text-ink">{parcelsPerRun}</b>
             </div>
             <input
               type="range"
@@ -197,14 +126,14 @@ export function OpsSimulatorPage() {
               value={parcelsPerRun}
               onChange={(e) => setParcelsPerRun(Number(e.target.value))}
               aria-label="Parcels per run"
-              className="w-full accent-[#E8650A]"
+              className="w-full accent-success cursor-pointer"
             />
           </label>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[13px]">
-              <span className="font-medium text-ink">Rider cost per run</span>
-              <span className="font-bold text-accent">Rs {config.rider_cost_per_run}</span>
+          <label className="block space-y-1.5">
+            <div className="flex justify-between text-[14px]">
+              <span className="font-medium text-ink">Rider cost (₹)</span>
+              <b className="text-ink">{config.rider_cost_per_run}</b>
             </div>
             <input
               type="range"
@@ -216,14 +145,14 @@ export function OpsSimulatorPage() {
                 setConfig((c) => ({ ...c, rider_cost_per_run: Number(e.target.value) }))
               }
               aria-label="Rider cost per run"
-              className="w-full accent-[#E8650A]"
+              className="w-full accent-success cursor-pointer"
             />
           </label>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[13px]">
-              <span className="font-medium text-ink">Commission %</span>
-              <span className="font-bold text-accent">{config.commission_pct}%</span>
+          <label className="block space-y-1.5">
+            <div className="flex justify-between text-[14px]">
+              <span className="font-medium text-ink">Commission (%)</span>
+              <b className="text-ink">{config.commission_pct}%</b>
             </div>
             <input
               type="range"
@@ -235,14 +164,14 @@ export function OpsSimulatorPage() {
                 setConfig((c) => ({ ...c, commission_pct: Number(e.target.value) }))
               }
               aria-label="Commission percentage"
-              className="w-full accent-[#E8650A]"
+              className="w-full accent-success cursor-pointer"
             />
           </label>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[13px]">
-              <span className="font-medium text-ink">Nudge discount</span>
-              <span className="font-bold text-accent">Rs {config.nudge_discount}</span>
+          <label className="block space-y-1.5">
+            <div className="flex justify-between text-[14px]">
+              <span className="font-medium text-ink">Discount per order (₹)</span>
+              <b className="text-ink">{config.nudge_discount}</b>
             </div>
             <input
               type="range"
@@ -254,95 +183,117 @@ export function OpsSimulatorPage() {
                 setConfig((c) => ({ ...c, nudge_discount: Number(e.target.value) }))
               }
               aria-label="Nudge discount"
-              className="w-full accent-[#E8650A]"
+              className="w-full accent-success cursor-pointer"
             />
           </label>
 
-          {/* Per-order math summary */}
-          <div className="pt-3 border-t border-line space-y-1.5 text-[12px]">
+          <div className="pt-3 border-t border-[#EAEBEC] space-y-1.5 text-[12px] text-muted">
             <div className="flex justify-between">
-              <span className="text-muted">
-                Revenue (Rs {config.platform_fee_net} fee + {config.commission_pct}% of Rs{' '}
-                {config.basket_avg})
+              <span>
+                Revenue (₹{config.platform_fee_net} + {config.commission_pct}% of ₹{config.basket_avg})
               </span>
-              <PriceText value={unit.revenue} className="text-[12px] text-success" />
+              <PriceText value={unit.revenue} className="text-success" />
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">Rider cost ({config.rider_cost_per_run} / {parcelsPerRun})</span>
-              <span className="font-semibold text-ink">- Rs {unit.riderCost.toFixed(2)}</span>
+              <span>Rider cost (₹{config.rider_cost_per_run} ÷ {parcelsPerRun})</span>
+              <span className="font-semibold text-ink">- ₹{unit.riderCost.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">Desk cost per order</span>
-              <span className="font-semibold text-ink">- Rs {unit.deskCost.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted">Window nudge discount</span>
-              <span className="font-semibold text-ink">- Rs {unit.discount.toFixed(2)}</span>
-            </div>
-            <div className="pt-1.5 border-t border-line flex justify-between font-bold text-[13px]">
-              <span>Contribution / Order</span>
-              <span>Rs {unit.contribution.toFixed(2)}</span>
+              <span>Desk + nudge</span>
+              <span className="font-semibold text-ink">
+                - ₹{(unit.deskCost + unit.discount).toFixed(2)}
+              </span>
             </div>
           </div>
+
+          <Button className="w-full" disabled={saveMut.isPending} onClick={() => saveMut.mutate()}>
+            Save defaults
+          </Button>
         </Card>
 
-        {/* Line Chart: Contribution vs Parcels per Run */}
-        <Card className="lg:col-span-7 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-ink">
-              Contribution vs Parcels per Run (1 to 8)
-            </h2>
-            <Badge tone="accent">
-              Break-even ~{beExact || 'N/A'} parcels
-            </Badge>
-          </div>
+        {/* Right: Hero Contribution + Break-even Chart matching Campus-Gate-UI */}
+        <div className="lg:col-span-7 space-y-5">
+          <Card className="p-5 cg-dash-kpi space-y-3">
+            <p className="text-[13px] font-medium text-muted">Contribution per order</p>
+            <div
+              className={`text-[38px] font-extrabold tracking-[-1.2px] leading-none ${
+                unit.contribution < 0 ? 'text-warning' : 'text-success'
+              }`}
+            >
+              Rs {unit.contribution.toFixed(2)}
+            </div>
+            <div className="space-y-1.5 pt-2 border-t border-[#EAEBEC] text-[14px]">
+              <div className="flex justify-between">
+                <span className="text-muted">Per month (26 nights)</span>
+                <b className="text-ink">
+                  Rs {monthStats.monthlyContribution.toLocaleString('en-IN')}
+                </b>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">25 campuses / month</span>
+                <b className="text-ink">
+                  Rs {monthStats.per25CampusesContribution.toLocaleString('en-IN')}
+                </b>
+              </div>
+            </div>
+          </Card>
 
-          <div className="h-[340px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={curve} margin={{ top: 16, right: 24, left: 4, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                <XAxis
-                  dataKey="parcelsPerRun"
-                  tick={{ fontSize: 12, fill: '#5B636B' }}
-                  label={{ value: 'Parcels per Run', position: 'insideBottom', offset: -2, fontSize: 12 }}
-                />
-                <YAxis
-                  tick={{ fontSize: 12, fill: '#5B636B' }}
-                  tickFormatter={(v) => `Rs ${v}`}
-                />
-                <Tooltip formatter={(val) => [`Rs ${Number(val).toFixed(2)}`, 'Contribution']} />
-                <ReferenceLine y={0} stroke="#5B636B" strokeDasharray="5 5" />
-                <ReferenceLine
-                  x={4}
-                  stroke="#B7791F"
-                  strokeDasharray="4 4"
-                  label={{ value: '4 (Break-even)', position: 'top', fill: '#B7791F', fontSize: 11 }}
-                />
-                {beStrict && (
-                  <ReferenceLine
-                    x={beStrict}
-                    stroke="#1E7F4F"
-                    strokeDasharray="4 4"
-                    label={{
-                      value: `${beStrict} (>=Rs 0)`,
-                      position: 'insideTopRight',
-                      fill: '#1E7F4F',
-                      fontSize: 11,
-                    }}
+          <Card className="p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[16px] font-bold text-ink">Contribution vs. parcels per run</h3>
+              <StatusChip color={isBelowBreakEven ? 'amber' : 'green'}>
+                {beExact
+                  ? `Break-even ≈ ${beExact} · Positive at ${beStrict}`
+                  : 'No break-even at this margin'}
+              </StatusChip>
+            </div>
+
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={curve} margin={{ top: 16, right: 24, left: 4, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                  <XAxis
+                    dataKey="parcelsPerRun"
+                    tick={{ fontSize: 12, fill: '#5B636B' }}
                   />
-                )}
-                <Line
-                  type="monotone"
-                  dataKey="contribution"
-                  stroke="#E8650A"
-                  strokeWidth={3}
-                  dot={{ r: 4, fill: '#E8650A' }}
-                  activeDot={{ r: 6 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+                  <YAxis
+                    tick={{ fontSize: 12, fill: '#5B636B' }}
+                    tickFormatter={(v) => `₹${v}`}
+                  />
+                  <Tooltip formatter={(val) => [`Rs ${Number(val).toFixed(2)}`, 'Contribution']} />
+                  <ReferenceLine y={0} stroke="#888888" strokeDasharray="4 4" />
+                  <ReferenceLine
+                    x={4}
+                    stroke="#B7791F"
+                    strokeDasharray="5 4"
+                    label={{ value: '4 break-even', position: 'top', fill: '#B7791F', fontSize: 11 }}
+                  />
+                  {beStrict && (
+                    <ReferenceLine
+                      x={beStrict}
+                      stroke="#1E7F4F"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: `${beStrict} (+ve)`,
+                        position: 'insideTopRight',
+                        fill: '#1E7F4F',
+                        fontSize: 11,
+                      }}
+                    />
+                  )}
+                  <Line
+                    type="monotone"
+                    dataKey="contribution"
+                    stroke="#1E7F4F"
+                    strokeWidth={3}
+                    dot={{ r: 4, fill: '#1F2328' }}
+                    activeDot={{ r: 6, fill: '#E8650A' }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );

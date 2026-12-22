@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Send, ShoppingBag, Sparkles, Store } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, ShoppingBag, Sparkles, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { getCartSummary, useCartStore } from '../../store/cartStore';
-import { Badge, Button, Card, PriceText, Sheet, useToast } from '../../components/ui';
+import { Badge, Button, Card, PriceText, Sheet, StatusChip, useToast } from '../../components/ui';
 
 const SUGGESTION_CHIPS = [
   'Rs 120 non-veg filling',
@@ -29,15 +29,15 @@ function ComboCard({ combo, budgetHint, onAddToCart, t }) {
       : null;
 
   return (
-    <Card className="p-3 space-y-2.5 border-line bg-white shadow-xs">
+    <Card className="p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-[14px] font-bold text-ink leading-snug">{combo.title}</h3>
-          <div className="mt-1 flex flex-wrap gap-1">
+          <h3 className="text-[15px] font-bold text-ink leading-snug">{combo.title}</h3>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
             {combo.restaurants.map((r) => (
               <span
                 key={r.id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F6F7F9] border border-line text-[11px] font-medium text-ink"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3F4F5] text-[11px] font-medium text-ink"
               >
                 <Store className="w-3 h-3 text-accent" aria-hidden="true" />
                 {r.name}
@@ -45,50 +45,44 @@ function ComboCard({ combo, budgetHint, onAddToCart, t }) {
             ))}
           </div>
         </div>
-        <Badge tone={combo.mode === 'window' ? 'accent' : 'neutral'} className="shrink-0 text-[11px]">
-          {combo.mode === 'window' ? t('captain.modeWindow') : t('captain.modeCombo')}
-        </Badge>
+
+        {combo.fitsBudget ? (
+          <StatusChip color="green" className="shrink-0 !py-0.5 !text-[11px]">
+            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+            {t('captain.fitsBudget')}
+          </StatusChip>
+        ) : (
+          <StatusChip color="amber" className="shrink-0 !py-0.5 !text-[11px]">
+            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+            {overAmount ? t('captain.overBy', { amount: overAmount }) : t('captain.overBudget')}
+          </StatusChip>
+        )}
       </div>
 
-      <div className="divide-y divide-line border-y border-line py-1">
+      <div className="divide-y divide-[#EEEEEE] border-y border-[#EEEEEE] py-1">
         {combo.items.map((it) => (
           <div
             key={`${it.restaurantId}-${it.itemId}`}
-            className="py-1 flex items-center justify-between gap-2 text-[12px]"
+            className="py-1.5 flex items-center justify-between gap-2 text-[13px]"
           >
             <span className="text-ink truncate">
               {it.qty} × {it.name}
             </span>
-            <PriceText value={it.price * it.qty} className="text-[12px] shrink-0" />
+            <PriceText value={it.price * it.qty} className="text-[13px] shrink-0" />
           </div>
         ))}
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex items-center gap-2">
-          <div>
-            <div className="text-[11px] text-muted leading-none">Total</div>
-            <PriceText value={combo.total} className="text-[15px] text-ink" />
-          </div>
-          {combo.fitsBudget ? (
-            <Badge tone="success" className="text-[11px]">
-              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              {t('captain.fitsBudget')}
-            </Badge>
-          ) : (
-            <Badge tone="warning" className="text-[11px]">
-              <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-              {overAmount ? t('captain.overBy', { amount: overAmount }) : t('captain.overBudget')}
-            </Badge>
-          )}
+        <div>
+          <Badge tone="neutral" className="!py-0.5 !px-2 !text-[11px] mb-1">
+            {combo.mode === 'window' ? t('captain.modeWindow') : t('captain.modeCombo')}
+          </Badge>
+          <PriceText value={combo.total} className="text-[20px] font-extrabold text-ink block" />
         </div>
 
-        <Button
-          size="sm"
-          onClick={() => onAddToCart(combo)}
-          className="shrink-0"
-        >
-          <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+        <Button size="md" onClick={() => onAddToCart(combo)} className="shrink-0">
+          <ShoppingBag className="w-4 h-4" aria-hidden="true" />
           {t('captain.addToCart')}
         </Button>
       </div>
@@ -117,14 +111,13 @@ export function CaptainPage() {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Vanakkam! Tell me your budget and craving (e.g. "Rs 180, biryani + juice" or "Rs 150 la nalla saapadu"), and I will build up to 3 combos from nearby approved kitchens within 1.5 km.',
+      text: 'Vanakkam! Pick a prompt below or tell me your rupee budget and craving — I will build approved combos within 1.5 km with gate fees included.',
       combos: [],
       budgetHint: null,
     },
   ]);
 
   const scrollAnchorRef = useRef(null);
-
   const autoRanBudgetRef = useRef(false);
 
   useEffect(() => {
@@ -254,59 +247,67 @@ export function CaptainPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-120px)] bg-[#F8F9FA]">
-      {/* Header banner */}
-      <div className="bg-tint border-b border-accent/20 px-4 py-3 flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-          <Sparkles className="w-4 h-4" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-[16px] font-bold text-ink leading-tight">{t('captain.title')}</h1>
-            {isDemoData && (
-              <Badge tone="warning" className="text-[10px] shrink-0">
-                Demo data
-              </Badge>
-            )}
+    <div className="p-4 space-y-4">
+      {/* Header matching Campus-Gate-UI */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate('/app/home')}
+            aria-label={t('common.back')}
+            className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center shrink-0"
+          >
+            <ChevronLeft className="w-5 h-5 text-ink" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.6px] text-ink truncate">
+              {t('captain.title')}
+            </h1>
+            <p className="text-[12px] text-muted truncate">{t('captain.subtitle')}</p>
           </div>
-          <p className="text-[12px] text-muted truncate">{t('captain.subtitle')}</p>
         </div>
+        {isDemoData && (
+          <StatusChip color="green" className="!py-0.5 !px-2 !text-[11px] shrink-0">
+            Demo data
+          </StatusChip>
+        )}
       </div>
 
-      {/* Suggestion Chips */}
-      <div className="px-4 py-2.5 bg-white border-b border-line flex gap-2 overflow-x-auto no-scrollbar">
+      {/* Prompt Suggestion Chips */}
+      <div className="flex flex-wrap gap-2">
         {SUGGESTION_CHIPS.map((chip) => (
           <button
             key={chip}
             type="button"
             disabled={chatMut.isPending}
             onClick={() => sendMessage(chip)}
-            className="shrink-0 px-3 py-1.5 rounded-full border border-line bg-[#F6F7F9] hover:border-accent hover:bg-tint text-[12px] font-medium text-ink transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="px-3 py-2 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] text-[12px] font-semibold text-ink transition-colors disabled:opacity-50"
           >
             {chip}
           </button>
         ))}
       </div>
 
-      {/* Chat Thread */}
-      <div className="flex-1 p-4 space-y-4 pb-24">
+      {/* Conversation Stack */}
+      <div className="space-y-4 pb-20">
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} space-y-2.5`}
+            className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} space-y-3`}
           >
-            <div
-              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed shadow-xs ${
-                msg.role === 'user'
-                  ? 'bg-accentSolid text-white rounded-br-sm'
-                  : 'bg-white border border-line text-ink rounded-bl-sm'
-              }`}
-            >
-              {msg.text}
-            </div>
+            {msg.role === 'user' ? (
+              <div className="rounded-[14px] bg-tint px-4 py-2.5 text-[14px] font-semibold text-ink max-w-[85%]">
+                {msg.text}
+              </div>
+            ) : (
+              <div className="flex items-start gap-2 text-[14px] text-ink leading-relaxed">
+                <Sparkles className="w-4 h-4 text-accent shrink-0 mt-1" aria-hidden="true" />
+                <span>{msg.text}</span>
+              </div>
+            )}
 
             {msg.combos && msg.combos.length > 0 && (
-              <div className="w-full space-y-2.5">
+              <div className="w-full space-y-3">
                 {msg.combos.map((combo, idx) => (
                   <ComboCard
                     key={`${msg.id}-combo-${idx}`}
@@ -322,28 +323,26 @@ export function CaptainPage() {
         ))}
 
         {chatMut.isPending && (
-          <div className="flex items-start">
-            <div className="bg-white border border-line rounded-2xl rounded-bl-sm px-3.5 py-2.5 flex items-center gap-2 text-[12px] text-muted shadow-xs">
-              <span className="inline-flex gap-1" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" />
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:120ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:240ms]" />
-              </span>
-              <span>{t('captain.thinking')}</span>
-            </div>
-          </div>
+          <Card className="p-3.5 flex items-center gap-2 text-[13px] text-muted">
+            <span className="inline-flex gap-1" aria-hidden="true">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" />
+              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:120ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:240ms]" />
+            </span>
+            <span>{t('captain.thinking')}</span>
+          </Card>
         )}
 
         <div ref={scrollAnchorRef} />
       </div>
 
-      {/* Chat Input Bar above bottom nav */}
+      {/* Sticky Prompt Bar matching Campus-Gate-UI */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           sendMessage(input);
         }}
-        className="sticky bottom-0 w-full z-20 bg-white border-t border-line px-3 py-2.5 flex items-center gap-2"
+        className="sticky bottom-[82px] z-20 p-2.5 rounded-[18px] bg-white border border-cardLine shadow-[0_4px_22px_rgba(0,0,0,0.1)] flex items-center gap-2"
       >
         <input
           type="text"
@@ -352,15 +351,16 @@ export function CaptainPage() {
           placeholder={t('captain.placeholder')}
           aria-label={t('captain.placeholder')}
           disabled={chatMut.isPending}
-          className="flex-1 px-3 py-2 rounded-xl border border-line text-[14px] text-ink bg-[#F8F9FA] focus:bg-white focus:outline-none focus:border-accent"
+          className="flex-1 px-3 py-2.5 rounded-xl border border-line text-[14px] text-ink bg-white focus:outline-none focus:ring-2 focus:ring-[#244F42]"
         />
         <Button
           type="submit"
+          variant="dark"
           size="md"
           disabled={!input.trim() || chatMut.isPending}
           aria-label={t('captain.send')}
         >
-          <Send className="w-4 h-4" aria-hidden="true" />
+          {t('captain.send')}
         </Button>
       </form>
 
@@ -375,11 +375,7 @@ export function CaptainPage() {
             {t('captain.replaceDesc', { count: cartCount })}
           </p>
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => setPendingCombo(null)}
-            >
+            <Button variant="secondary" className="flex-1" onClick={() => setPendingCombo(null)}>
               {t('captain.cancel')}
             </Button>
             <Button

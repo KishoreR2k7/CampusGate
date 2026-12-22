@@ -3,13 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
-  Check,
+  CheckCircle2,
+  ChevronLeft,
+  Circle,
   Clock,
   MapPin,
   PackageCheck,
   ShieldAlert,
-  Star,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
@@ -49,13 +49,11 @@ export function OrderTrackDetailPage() {
     queryFn: async () => (await http.get(`/orders/${orderId}/track`)).data,
   });
 
-  // Live 1s countdown for 15:00 gate collection window
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Socket.IO live listener for order:updated
   useEffect(() => {
     if (!socket || !orderId) return;
     const onOrderUpdate = (payload) => {
@@ -81,7 +79,7 @@ export function OrderTrackDetailPage() {
       queryClient.setQueryData(['order-track', orderId], (old) =>
         old ? { ...old, rating: res.rating } : old
       );
-      showToast('Thanks for rating your order!', 'success');
+      showToast('Rating saved', 'success');
     },
     onError: (err) => showToast(err?.response?.data?.error?.message || 'Rating failed', 'error'),
   });
@@ -112,8 +110,8 @@ export function OrderTrackDetailPage() {
   if (isLoading) {
     return (
       <div className="p-4 space-y-3">
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-56 w-full rounded-2xl" />
+        <Skeleton className="h-24 w-full rounded-[18px]" />
+        <Skeleton className="h-56 w-full rounded-[18px]" />
       </div>
     );
   }
@@ -137,39 +135,30 @@ export function OrderTrackDetailPage() {
     : 900;
 
   return (
-    <div className="p-4 space-y-4 pb-24">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => navigate('/app/track')}
-          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          All Orders
-        </button>
-        <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-            connected
-              ? 'bg-emerald-50 text-success border-success/20'
-              : 'bg-[#F6F7F9] text-muted border-line'
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              connected ? 'bg-success animate-pulse' : 'bg-muted'
-            }`}
-          />
+    <div className="p-4 space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigate('/app/track')}
+            aria-label="Back to orders"
+            className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center"
+          >
+            <ChevronLeft className="w-5 h-5 text-ink" />
+          </button>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.6px] text-ink">
+            Order #{track.orderId}
+          </h1>
+        </div>
+        <StatusChip color={connected ? 'green' : 'grey'}>
           {connected ? 'Live' : 'Sync'}
-        </span>
+        </StatusChip>
       </div>
 
-      {/* Header Summary */}
+      {/* Header Summary Card */}
       <Card className="p-4 space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-[18px] font-bold text-ink">Order #{track.orderId}</h1>
-            <p className="text-[12px] text-muted">{track.windowLabel}</p>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] text-muted font-medium">{track.windowLabel}</p>
           <StatusChip
             color={
               ['collected', 'at_gate', 'batched'].includes(track.status)
@@ -183,7 +172,7 @@ export function OrderTrackDetailPage() {
           </StatusChip>
         </div>
 
-        <div className="flex items-center justify-between text-[12px] text-muted pt-1">
+        <div className="flex items-center justify-between text-[12px] text-muted">
           <span className="inline-flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
             {track.gateLocation}
@@ -199,11 +188,11 @@ export function OrderTrackDetailPage() {
 
       {/* Fallback Alert Card (underfilled <4 parcels) */}
       {track.status === 'fallback' && (
-        <Card className="p-4 bg-amber-50 border-warning/30 space-y-3">
+        <Card className="p-4 bg-waitSoft border-warning/30 space-y-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
-              <div className="text-[14px] font-bold text-ink">{t('track.fallbackTitle')}</div>
+              <div className="text-[15px] font-bold text-ink">{t('track.fallbackTitle')}</div>
               <p className="text-[12px] text-muted">{t('track.fallbackHint')}</p>
             </div>
           </div>
@@ -229,60 +218,60 @@ export function OrderTrackDetailPage() {
 
       {/* Uncollected 15m+ Gate Locker & Second Reminder Card */}
       {track.status === 'uncollected' && (
-        <Card className="p-4 bg-red-50 border-red-200 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[14px] font-bold text-red-800">
+        <div className="p-4 rounded-[14px] bg-dangerSoft text-danger space-y-2">
+          <div className="flex items-center justify-between gap-2 font-bold text-[14px]">
+            <span className="inline-flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t('track.lockerTitle')}</span>
-            </div>
+              {t('track.lockerTitle')}
+            </span>
             {track.shelfNo && <Badge tone="warning">Shelf {track.shelfNo}</Badge>}
           </div>
-          <p className="text-[12px] font-medium text-ink">
+          <p className="text-[13px] font-medium text-ink">
             {track.lockerMessage || t('track.lockerFallback')}
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
             <StatusChip color="red">Warden alerted</StatusChip>
             {track.reminded20m && <StatusChip color="amber">20m reminder sent</StatusChip>}
           </div>
-        </Card>
+        </div>
       )}
 
-      {/* At Gate Handover Card (OTP + QR + 15:00 Countdown + Gate Location) */}
+      {/* At Gate Handover Card matching Campus-Gate-UI */}
       {(track.status === 'at_gate' || track.status === 'uncollected') && (
-        <Card className="p-4 bg-tint border-accent/30 space-y-3 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-accent/25 text-accent text-[12px] font-bold">
-            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-            Collect within {formatTimer(collectRemainingSec)}
-          </div>
+        <Card className="p-5 space-y-3 text-center">
+          <h2 className="text-[18px] font-extrabold text-ink">
+            Show this code at {track.gateLocation}
+          </h2>
 
-          <div>
-            <div className="text-[12px] text-muted font-medium">Show OTP at {track.gateLocation}</div>
-            <div className="text-[32px] font-mono font-bold tracking-[0.22em] text-accent mt-0.5">
-              {track.otp}
-            </div>
+          <div className="text-[36px] font-extrabold tracking-[6px] text-ink font-mono">
+            {track.otp}
           </div>
 
           <div className="flex justify-center">
-            <div className="p-2.5 bg-white rounded-xl border border-line inline-block">
-              <QRCodeSVG value={track.qrToken || String(track.orderId)} size={148} level="M" />
+            <div className="p-3 bg-white rounded-2xl border border-line inline-block">
+              <QRCodeSVG value={track.qrToken || String(track.orderId)} size={160} level="M" />
             </div>
           </div>
 
-          <div className="text-[12px] text-muted flex items-center justify-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-            <span>{track.gateLocation}</span>
+          {track.shelfNo && (
+            <div className="text-[14px] font-bold text-ink">Rack {track.shelfNo}</div>
+          )}
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tint text-accentText text-[13px] font-bold">
+            <Clock className="w-4 h-4" aria-hidden="true" />
+            Collect within {formatTimer(collectRemainingSec)}
           </div>
         </Card>
       )}
 
-      {/* Vertical Timeline Stepper */}
+      {/* Vertical Step List matching Campus-Gate-UI */}
       {track.status !== 'fallback' && (
         <Card className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[14px] font-bold text-ink">{t('track.timelineTitle')}</h2>
+            <h2 className="text-[16px] font-bold text-ink">{t('track.timelineTitle')}</h2>
             {track.eta && (
-              <span className="text-[11px] text-muted">
-                Gate ETA:{' '}
+              <span className="text-[12px] text-muted">
+                Gate ETA{' '}
                 {new Intl.DateTimeFormat('en-IN', {
                   hour: 'numeric',
                   minute: '2-digit',
@@ -293,68 +282,53 @@ export function OrderTrackDetailPage() {
             )}
           </div>
 
-          <div className="space-y-0">
-            {track.timeline.map((step, idx) => {
-              const isLast = idx === track.timeline.length - 1;
-              return (
-                <div key={step.key} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center border-2 shrink-0 ${
-                        step.done
-                          ? 'bg-success border-success text-white'
-                          : step.active
-                          ? 'bg-tint border-accent text-accent ring-4 ring-accent/15'
-                          : 'bg-white border-line text-muted'
-                      }`}
-                    >
-                      {step.done ? (
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <span className="w-2 h-2 rounded-full bg-current" />
-                      )}
-                    </div>
-                    {!isLast && (
-                      <div
-                        className={`w-0.5 flex-1 min-h-[26px] ${
-                          step.done ? 'bg-success' : 'bg-line'
-                        }`}
-                      />
-                    )}
-                  </div>
-
-                  <div className={`pb-4 min-w-0 ${isLast ? 'pb-0' : ''}`}>
-                    <div
-                      className={`text-[14px] leading-tight ${
-                        step.done || step.active ? 'font-bold text-ink' : 'font-medium text-muted'
-                      }`}
-                    >
-                      {step.label}
-                    </div>
-                    {step.time && (
-                      <div className="text-[11px] text-muted mt-0.5">
-                        {new Intl.DateTimeFormat('en-IN', {
-                          hour: 'numeric',
-                          minute: '2-digit',
-                          hour12: true,
-                          timeZone: 'Asia/Kolkata',
-                        }).format(new Date(step.time))}
-                      </div>
-                    )}
-                  </div>
+          <div className="divide-y divide-[#F3F4F5]">
+            {track.timeline.map((step) => (
+              <div
+                key={step.key}
+                className={`py-2.5 flex items-center justify-between gap-2 ${
+                  step.done || step.active ? 'text-success' : 'text-muted'
+                }`}
+              >
+                <div className="inline-flex items-center gap-3 min-w-0">
+                  {step.done ? (
+                    <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Circle
+                      className={`w-5 h-5 shrink-0 ${step.active ? 'text-accent' : ''}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span
+                    className={`text-[14px] font-semibold truncate ${
+                      step.done ? 'text-success' : step.active ? 'text-ink' : 'text-muted'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
                 </div>
-              );
-            })}
+                {step.time && (
+                  <span className="text-[11px] text-muted shrink-0">
+                    {new Intl.DateTimeFormat('en-IN', {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      hour12: true,
+                      timeZone: 'Asia/Kolkata',
+                    }).format(new Date(step.time))}
+                  </span>
+                )}
+              </div>
+            ))}
           </div>
         </Card>
       )}
 
       {/* Post-Collection: 1-5 Star Rating + Report Missing Item */}
       {track.status === 'collected' && (
-        <Card className="p-4 space-y-4">
+        <Card className="p-4 text-center space-y-4">
           <div className="space-y-2">
-            <h2 className="text-[14px] font-bold text-ink">{t('track.rateTitle')}</h2>
-            <div className="flex items-center gap-2">
+            <h2 className="text-[16px] font-bold text-ink">{t('track.rateTitle')}</h2>
+            <div className="flex items-center justify-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => {
                 const filled = (track.rating || 0) >= star;
                 return (
@@ -364,26 +338,21 @@ export function OrderTrackDetailPage() {
                     aria-label={`Rate ${star} stars`}
                     disabled={rateMut.isPending}
                     onClick={() => rateMut.mutate(star)}
-                    className={`p-1.5 rounded-lg border transition-colors ${
-                      filled
-                        ? 'bg-tint border-accent text-accent'
-                        : 'bg-white border-line text-muted hover:border-accent'
+                    className={`px-2 py-1 rounded-xl text-[26px] leading-none transition-colors hover:bg-[#F3F4F5] ${
+                      filled ? 'text-accent' : 'text-muted'
                     }`}
                   >
-                    <Star
-                      className={`w-5 h-5 ${filled ? 'fill-accent' : ''}`}
-                      aria-hidden="true"
-                    />
+                    {filled ? '★' : '☆'}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-line space-y-2.5">
+          <div className="pt-3 border-t border-[#EAEBEC] space-y-2">
             {track.missingItemReported ? (
-              <div className="p-3 rounded-xl bg-amber-50 border border-warning/30 space-y-1">
-                <div className="flex items-center gap-1.5 text-[13px] font-bold text-warning">
+              <div className="p-3 rounded-[14px] bg-waitSoft text-left space-y-1">
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-warningText">
                   <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                   Missing item alert logged
                 </div>
@@ -406,18 +375,18 @@ export function OrderTrackDetailPage() {
 
       {/* Items & Fee Summary */}
       <Card className="p-4 space-y-2">
-        <h2 className="text-[14px] font-bold text-ink">Parcel Contents</h2>
-        <div className="divide-y divide-line">
+        <h3 className="text-[15px] font-bold text-ink">Parcel Contents</h3>
+        <div className="divide-y divide-[#EEEEEE]">
           {track.items.map((it) => (
-            <div key={it.id} className="py-1.5 flex items-center justify-between gap-2 text-[12px]">
+            <div key={it.id} className="py-2 flex items-center justify-between gap-2 text-[13px]">
               <span className="text-ink truncate">
                 {it.qty} × {it.name} <span className="text-muted">({it.restaurantName})</span>
               </span>
-              <PriceText value={it.price * it.qty} className="text-[12px] shrink-0" />
+              <PriceText value={it.price * it.qty} className="text-[13px] shrink-0" />
             </div>
           ))}
         </div>
-        <div className="pt-2 border-t border-line flex items-center justify-between text-[14px] font-bold text-ink">
+        <div className="pt-2 border-t border-[#EAEBEC] flex items-center justify-between text-[15px] font-extrabold text-ink">
           <span>Total Paid</span>
           <PriceText value={track.total} />
         </div>

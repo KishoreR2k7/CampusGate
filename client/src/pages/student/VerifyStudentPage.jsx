@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Check, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
@@ -75,16 +75,19 @@ export function VerifyStudentPage() {
 
   return (
     <div className="p-4 space-y-4">
-      <div className="p-4 rounded-xl bg-tint border border-accent/20">
-        <h1 className="text-[20px] font-bold text-ink">{t('verify.title')}</h1>
-        <p className="text-[12px] text-muted mt-1">{t('verify.subtitle')}</p>
+      <div className="space-y-1">
+        <h1 className="text-[23px] font-extrabold tracking-[-0.6px] text-ink">{t('verify.title')}</h1>
+        <p className="text-[12px] text-muted">{t('verify.subtitle')}</p>
       </div>
 
       <Card className="p-4 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EAEBEC]">
           <span className="text-[14px] font-semibold text-ink">Hostel ID Check</span>
           {verifiedId ? (
-            <StatusChip color="green">{t('verify.verifiedBadge')}</StatusChip>
+            <StatusChip color="green">
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              Hostel ID checked
+            </StatusChip>
           ) : (
             <Button
               size="sm"
@@ -99,15 +102,13 @@ export function VerifyStudentPage() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="block text-[12px] font-semibold text-muted mb-1">
-              {t('verify.campusLabel')}
-            </label>
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <label className="block space-y-1.5">
+            <span className="text-[13px] font-semibold text-ink">{t('verify.campusLabel')}</span>
             <select
               value={campusId}
               onChange={(e) => setCampusId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:border-accent"
+              className="w-full px-3 py-2.5 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:ring-2 focus:ring-[#244F42]"
             >
               {campuses.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -115,16 +116,14 @@ export function VerifyStudentPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-[12px] font-semibold text-muted mb-1">
-              {t('verify.blockLabel')}
-            </label>
+          <label className="block space-y-1.5">
+            <span className="text-[13px] font-semibold text-ink">{t('verify.blockLabel')}</span>
             <select
               value={hostelBlockId}
               onChange={(e) => setHostelBlockId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:border-accent"
+              className="w-full px-3 py-2.5 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:ring-2 focus:ring-[#244F42]"
             >
               {blocks.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -132,39 +131,35 @@ export function VerifyStudentPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[12px] font-semibold text-muted mb-1">
-                {t('verify.roomLabel')}
-              </label>
+            <label className="block space-y-1.5">
+              <span className="text-[13px] font-semibold text-ink">{t('verify.roomLabel')}</span>
               <input
                 type="text"
                 required
                 value={roomNo}
                 onChange={(e) => setRoomNo(e.target.value)}
                 placeholder="204"
-                className="w-full px-3 py-2 rounded-xl border border-line text-[14px] focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2.5 rounded-xl border border-line text-[14px] focus:outline-none focus:ring-2 focus:ring-[#244F42]"
               />
-            </div>
+            </label>
 
-            <div>
-              <label className="block text-[12px] font-semibold text-muted mb-1">
-                {t('verify.languageLabel')}
-              </label>
+            <label className="block space-y-1.5">
+              <span className="text-[13px] font-semibold text-ink">{t('verify.languageLabel')}</span>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2.5 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:ring-2 focus:ring-[#244F42]"
               >
                 <option value="en">English</option>
                 <option value="ta">தமிழ் (Tamil)</option>
               </select>
-            </div>
+            </label>
           </div>
 
-          <Button type="submit" disabled={saveMut.isPending} className="w-full">
+          <Button type="submit" disabled={!verifiedId || saveMut.isPending} className="w-full">
             {saveMut.isPending ? t('common.loading') : t('verify.saveContinue')}
           </Button>
         </form>

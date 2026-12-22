@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock } from 'lucide-react';
+import { Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 function formatIstShort(iso) {
@@ -21,7 +21,14 @@ function formatRemaining(totalSecs) {
   return `${mins} min ${String(secs).padStart(2, '0')}s`;
 }
 
-export function CountdownPill({ windowData, className = '' }) {
+function formatCompact(totalSecs) {
+  if (totalSecs <= 0) return '0:00';
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export function CountdownPill({ windowData, className = '', compact = false }) {
   const { t } = useTranslation();
   const [elapsedSec, setElapsedSec] = useState(0);
   const receivedAtRef = useRef(Date.now());
@@ -53,27 +60,40 @@ export function CountdownPill({ windowData, className = '' }) {
   const secsToStart = Math.max(0, baseSecsToStart - elapsedSec);
 
   const passed = secsToCutoff <= 0 || windowData.isCutoffPassed;
-
   const windowStart = formatIstShort(windowData.startsAt);
   const cutoffStr = formatIstShort(windowData.cutoffAt);
   const windowLabel = `${windowStart} window`;
+  const timeText = formatRemaining(secsToStart || secsToCutoff);
+
+  if (compact) {
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold tabular-nums ${
+          passed ? 'bg-dark text-white' : 'bg-accent text-white'
+        } ${className}`}
+      >
+        <Timer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{passed ? 'Closed' : `${formatCompact(secsToStart || secsToCutoff)} left`}</span>
+      </span>
+    );
+  }
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[12px] font-semibold ${
-        passed
-          ? 'bg-amber-50 border-warning/30 text-warningText'
-          : 'bg-tint border-accent/25 text-accentText'
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold tabular-nums ${
+        passed ? 'bg-waitSoft text-warningText' : 'bg-accent text-white'
       } ${className}`}
     >
-      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <Timer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>
         {passed
           ? t('home.windowClosed')
           : t('home.countdownLabel', {
-              time: formatRemaining(secsToStart || secsToCutoff),
+              time: timeText,
               window: windowLabel,
               cutoff: cutoffStr,
             })}

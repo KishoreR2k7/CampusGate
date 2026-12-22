@@ -1,37 +1,49 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   BarChart3,
-  Building2,
-  ClipboardList,
+  Calculator,
+  History,
+  LayoutDashboard,
   LogOut,
-  MapPin,
-  PackageCheck,
-  Settings,
-  Shield,
-  SlidersHorizontal,
-  Store,
+  ScanLine,
+  School,
+  Settings2,
   Users,
+  Utensils,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { can } from '../auth/permissions';
+import { BrandMark, StatusChip } from '../components/ui';
 
 const ALL_STAFF_NAV = [
-  { to: '/admin', label: 'A1 Campuses', icon: Building2, permission: 'campus.manage' },
-  { to: '/admin/users', label: 'A2 Users & Roles', icon: Users, permission: 'users.manage' },
-  { to: '/admin/restaurants', label: 'A3 Restaurants', icon: Store, permission: 'campus.manage' },
-  { to: '/admin/audit', label: 'A4 Audit Logs', icon: ClipboardList, permission: 'users.manage' },
-  { to: '/ops', label: 'O1 Window Board', icon: BarChart3, permission: 'ops.view' },
-  { to: '/ops/simulator', label: 'O2 Economics Sim', icon: SlidersHorizontal, permission: 'ops.view' },
-  { to: '/warden', label: 'W1 Tonight Parcels', icon: Shield, permission: 'parcels.view', roles: ['warden', 'super_admin'] },
-  { to: '/warden/settings', label: 'W2 Gate Settings', icon: Settings, permission: 'window.configure', roles: ['warden', 'super_admin'] },
-  { to: '/gate', label: 'G1 Gate Handover', icon: PackageCheck, permission: 'handoff.perform' },
+  { to: '/admin', label: 'Campuses', icon: School, permission: 'campus.manage' },
+  { to: '/admin/users', label: 'Users', icon: Users, permission: 'users.manage' },
+  { to: '/admin/restaurants', label: 'Restaurants', icon: Utensils, permission: 'campus.manage' },
+  { to: '/admin/audit', label: 'Audit log', icon: History, permission: 'users.manage' },
+  { to: '/ops', label: 'Window board', icon: BarChart3, permission: 'ops.view' },
+  { to: '/ops/simulator', label: 'Economics', icon: Calculator, permission: 'ops.view' },
+  {
+    to: '/warden',
+    label: 'Tonight',
+    icon: LayoutDashboard,
+    permission: 'parcels.view',
+    roles: ['warden', 'super_admin'],
+  },
+  {
+    to: '/warden/settings',
+    label: 'Settings',
+    icon: Settings2,
+    permission: 'window.configure',
+    roles: ['warden', 'super_admin'],
+  },
+  { to: '/gate', label: 'Handoff', icon: ScanLine, permission: 'handoff.perform' },
 ];
 
 const ROLE_LABELS = {
-  super_admin: 'Super Admin',
-  ops: 'Ops Controller',
-  warden: 'Hostel Warden',
-  gate_staff: 'Gate Staff',
+  super_admin: 'Super admin',
+  ops: 'Swiggy ops',
+  warden: 'Warden',
+  gate_staff: 'Gate desk',
 };
 
 export function StaffLayout() {
@@ -44,72 +56,75 @@ export function StaffLayout() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] flex justify-center">
-      <div className="w-full max-w-[1280px] min-h-screen bg-white border-x border-line flex shadow-sm">
-        {/* Left Sidebar: only items the role can use */}
-        <aside className="w-60 shrink-0 border-r border-line bg-white flex flex-col justify-between p-4">
-          <div>
-            <div className="pb-4 border-b border-line flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white font-bold text-[12px]">
-                CG
-              </div>
-              <div>
-                <div className="text-[14px] font-bold text-ink leading-tight">Campus Gate</div>
-                <div className="text-[12px] text-muted">Staff Portal</div>
-              </div>
-            </div>
-
-            <nav className="mt-4 space-y-1">
-              {visibleNav.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end
-                  className={({ isActive }) =>
-                    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[14px] font-medium transition-colors ${
-                      isActive ? 'bg-tint text-accent font-semibold' : 'text-muted hover:text-ink hover:bg-[#F6F7F9]'
-                    }`
-                  }
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{label}</span>
-                </NavLink>
-              ))}
-            </nav>
+    <div className="min-h-screen bg-[#FAFBFB] flex flex-col md:flex-row">
+      {/* Left Sidebar matching Campus-Gate-UI */}
+      <aside className="w-full md:w-[226px] md:fixed md:inset-y-0 md:left-0 bg-white border-b md:border-b-0 md:border-r border-[#EEEEEE] px-4 py-4 md:py-6 flex flex-col justify-between z-20">
+        <div>
+          <BrandMark />
+          <hr className="my-4 border-[#EAEBEC]" />
+          <div className="text-[12px] font-medium text-muted px-2 mb-2">
+            {ROLE_LABELS[user?.role] || user?.role}
           </div>
 
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-line text-[14px] font-medium text-ink hover:bg-[#F6F7F9]"
+          <nav
+            aria-label="Staff navigation"
+            className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar"
           >
-            <LogOut className="w-4 h-4" />
-            Sign out
-          </button>
-        </aside>
-
-        {/* Main Panel + Top Bar */}
-        <div className="flex-1 min-w-0 flex flex-col bg-[#F6F7F9]/50">
-          <header className="bg-white border-b border-line px-6 py-3.5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-[14px] text-muted">
-              <MapPin className="w-4 h-4 text-accent" />
-              <span className="font-medium text-ink">
-                {user?.campusName || 'All Campuses (Cross-Campus)'}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-[14px] font-semibold text-ink">{user?.name}</span>
-              <span className="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-tint text-accent border border-accent/20">
-                {ROLE_LABELS[user?.role] || user?.role}
-              </span>
-            </div>
-          </header>
-
-          <main className="flex-1 p-6 overflow-y-auto">
-            <Outlet />
-          </main>
+            {visibleNav.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end
+                className={({ isActive }) =>
+                  `shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[14px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42] ${
+                    isActive
+                      ? 'bg-tint text-ink [&_svg]:text-accent'
+                      : 'text-muted hover:text-ink hover:bg-[#F3F4F5]'
+                  }`
+                }
+              >
+                <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
         </div>
+
+        <button
+          type="button"
+          onClick={logout}
+          className="hidden md:flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-line text-[14px] font-semibold text-ink hover:bg-[#F3F4F5] mt-6"
+        >
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+          Sign out
+        </button>
+      </aside>
+
+      {/* Main Content Panel */}
+      <div className="flex-1 md:ml-[226px] min-w-0 flex flex-col">
+        <header className="min-h-[76px] bg-white border-b border-[#ECECEE] px-4 md:px-[4%] py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
+            <School className="w-[18px] h-[18px] text-ink shrink-0" aria-hidden="true" />
+            <span>{user?.campusName || 'All Campuses (Cross-Campus)'}</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="hidden sm:inline text-[13px] font-semibold text-muted">{user?.name}</span>
+            <StatusChip color="green">{ROLE_LABELS[user?.role] || user?.role}</StatusChip>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Sign out"
+              className="md:hidden p-2 rounded-xl hover:bg-[#F3F4F5] text-ink"
+            >
+              <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+
+        <main className="w-[92%] max-w-[1140px] mx-auto my-6 pb-24 flex-1">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

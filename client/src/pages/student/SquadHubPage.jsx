@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Plus, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Plus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
@@ -67,25 +67,32 @@ export function SquadHubPage() {
   return (
     <div className="p-4 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-tint text-accent flex items-center justify-center shrink-0">
-          <Users className="w-5 h-5" aria-hidden="true" />
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/app/home')}
+          aria-label={t('common.back')}
+          className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center shrink-0"
+        >
+          <ChevronLeft className="w-5 h-5 text-ink" />
+        </button>
         <div>
-          <h1 className="text-[20px] font-bold text-ink leading-tight">{t('squad.hubTitle')}</h1>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.6px] text-ink">
+            {t('squad.hubTitle')}
+          </h1>
           <p className="text-[12px] text-muted">{t('squad.hubSubtitle')}</p>
         </div>
       </div>
 
       {/* Create New Squad */}
-      <Card className="p-3.5 space-y-3">
-        <h2 className="text-[14px] font-bold text-ink">{t('squad.createTitle')}</h2>
+      <Card className="p-4 space-y-3">
+        <h2 className="text-[16px] font-bold text-ink">{t('squad.createTitle')}</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (!name.trim() || !effectiveSlotId) return;
             createMut.mutate();
           }}
-          className="space-y-2.5"
+          className="space-y-3"
         >
           <input
             type="text"
@@ -96,14 +103,14 @@ export function SquadHubPage() {
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Bharathi Room 204 Dinner"
             aria-label="Squad name"
-            className="w-full px-3 py-2 rounded-xl border border-line text-[14px] focus:outline-none focus:border-accent"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line text-[14px] focus:outline-none focus:ring-2 focus:ring-[#244F42]"
           />
 
           <select
             value={effectiveSlotId}
             onChange={(e) => setSelectedSlotId(e.target.value)}
             aria-label="Delivery window slot"
-            className="w-full px-3 py-2 rounded-xl border border-line text-[13px] bg-white text-ink focus:outline-none focus:border-accent"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line text-[14px] bg-white text-ink focus:outline-none focus:ring-2 focus:ring-[#244F42]"
           >
             {eligibleSlots.length === 0 ? (
               <option value="">No open window slots right now</option>
@@ -128,8 +135,8 @@ export function SquadHubPage() {
       </Card>
 
       {/* Join by Invite Code */}
-      <Card className="p-3.5 space-y-2.5">
-        <h2 className="text-[14px] font-bold text-ink">{t('squad.joinTitle')}</h2>
+      <Card className="p-4 space-y-2.5">
+        <h2 className="text-[16px] font-bold text-ink">{t('squad.joinTitle')}</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -145,7 +152,7 @@ export function SquadHubPage() {
             onChange={(e) => setJoinCode(e.target.value)}
             placeholder="BIT-B204 or SQ-..."
             aria-label="Invite code"
-            className="flex-1 px-3 py-2 rounded-xl border border-line text-[14px] uppercase tracking-wider focus:outline-none focus:border-accent"
+            className="flex-1 px-3 py-2.5 rounded-xl border border-line text-[14px] uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#244F42]"
           />
           <Button type="submit" variant="secondary" disabled={!joinCode.trim() || joinMut.isPending}>
             {joinMut.isPending ? '...' : t('squad.joinBtn')}
@@ -154,12 +161,12 @@ export function SquadHubPage() {
       </Card>
 
       {/* Active / Joined Squads */}
-      <div className="space-y-2.5">
-        <h2 className="text-[14px] font-bold text-ink">{t('squad.mySquadsTitle')}</h2>
+      <div className="space-y-3">
+        <h2 className="text-[16px] font-bold text-ink">{t('squad.mySquadsTitle')}</h2>
         {squadsLoading ? (
           <div className="space-y-2">
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
+            <Skeleton className="h-20 w-full rounded-[18px]" />
+            <Skeleton className="h-20 w-full rounded-[18px]" />
           </div>
         ) : mySquads.length === 0 ? (
           <EmptyState
@@ -175,10 +182,10 @@ export function SquadHubPage() {
               onClick={() => navigate(`/app/squad/${sq.id}`)}
               className="w-full text-left"
             >
-              <Card className="p-3.5 hover:border-accent transition-colors space-y-2">
+              <Card className="p-4 hover:shadow-lift transition-all space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[14px] font-bold text-ink truncate">{sq.name}</div>
+                    <div className="text-[15px] font-bold text-ink truncate">{sq.name}</div>
                     <div className="text-[12px] text-muted truncate">{sq.windowLabel}</div>
                   </div>
                   <StatusChip color={sq.isLocked ? 'grey' : 'green'}>
@@ -189,10 +196,10 @@ export function SquadHubPage() {
                   <div className="flex items-center gap-2">
                     <Badge tone="neutral">{sq.inviteCode}</Badge>
                     <span>
-                      {sq.memberCount}/8 members • {sq.paidCount} paid
+                      {sq.memberCount}/8 members · {sq.paidCount} paid
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-accent font-semibold">
+                  <span className="inline-flex items-center gap-1 text-ink font-semibold">
                     Open
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>

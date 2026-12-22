@@ -103,22 +103,20 @@ export function DemoAdminControls() {
   ];
 
   return (
-    <div className="fixed bottom-20 left-4 md:bottom-5 md:left-5 z-50">
+    <div className="fixed bottom-5 left-4 md:left-[242px] z-40">
       {open && (
         <div
           role="dialog"
           aria-label="Super Admin Demo Controls"
-          className="mb-2 w-72 bg-white border border-line rounded-xl shadow-xl p-3 space-y-2"
+          className="mb-2 w-72 bg-white border border-line rounded-[18px] shadow-[0_18px_60px_rgba(0,0,0,0.16)] p-4 space-y-2.5"
         >
-          <div className="flex items-center justify-between pb-1.5 border-b border-line">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-ink">
-              Demo Controls
-            </span>
+          <div className="flex items-center justify-between pb-2 border-b border-[#EAEBEC]">
+            <span className="text-[15px] font-bold text-ink">Demo controls</span>
             <button
               type="button"
               aria-label="Close Demo Controls"
               onClick={() => setOpen(false)}
-              className="text-muted hover:text-ink p-0.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="text-muted hover:text-ink p-1 rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>
@@ -134,9 +132,9 @@ export function DemoAdminControls() {
                   type="button"
                   disabled={busyKey !== null}
                   onClick={act.onClick}
-                  className="w-full text-left px-3 py-2 rounded-lg border border-line bg-white hover:border-accent hover:bg-tint/50 text-[12px] font-semibold text-ink transition-colors flex items-center gap-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="w-full text-left px-3 py-2.5 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] hover:border-accent/40 text-[13px] font-semibold text-ink transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
-                  <Icon className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                  <Icon className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
                   <span className="flex-1 truncate">{isBusy ? 'Running...' : act.label}</span>
                 </button>
               );
@@ -148,9 +146,9 @@ export function DemoAdminControls() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-accentSolid text-white text-[12px] font-semibold shadow-md hover:bg-[#AD4600] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-line text-ink text-[13px] font-semibold shadow-[0_4px_18px_rgba(0,0,0,0.1)] hover:border-accent hover:bg-tint transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
       >
-        <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+        <Sliders className="w-4 h-4 text-accent" aria-hidden="true" />
         Demo Controls
       </button>
     </div>

@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Layers, Minus, Plus, Utensils } from 'lucide-react';
+import { ChevronLeft, Layers, Minus, Plus, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { useCartStore } from '../../store/cartStore';
-import { Badge, Card, EmptyState, PriceText, Skeleton, useToast } from '../../components/ui';
+import { getFoodSpritePosition } from '../../utils/foodSprites';
+import { Badge, Card, EmptyState, PriceText, Skeleton, StatusChip, useToast } from '../../components/ui';
 
 export function RestaurantMenuPage() {
   const { id } = useParams();
@@ -31,7 +32,6 @@ export function RestaurantMenuPage() {
   const partners = partnerData?.partners || [];
   const topPartner = partners[0];
 
-  // Group items by category
   const grouped = items.reduce((acc, item) => {
     const cat = item.category || 'Menu';
     if (!acc[cat]) acc[cat] = [];
@@ -53,42 +53,61 @@ export function RestaurantMenuPage() {
     }
   };
 
+  const spritePos = getFoodSpritePosition({
+    id,
+    name: menuData?.restaurantName || '',
+    cuisine: items.map((x) => x.category).join(' '),
+  });
+
   return (
     <div className="p-4 space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => navigate('/app/home')}
           aria-label={t('common.back')}
-          className="p-1.5 rounded-lg border border-line bg-white hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
         >
-          <ArrowLeft className="w-4 h-4 text-ink" />
+          <ChevronLeft className="w-5 h-5 text-ink" />
         </button>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-[18px] font-bold text-ink truncate">
+            <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-ink truncate">
               {menuData?.restaurantName || t('common.loading')}
             </h1>
             {(menuData?.demoData ||
               menuData?.source === 'mock_fallback' ||
               menuData?.source === 'db_fallback') && (
-              <Badge tone="warning" className="text-[10px] shrink-0">
+              <StatusChip color="green" className="!py-0.5 !px-2 !text-[11px]">
                 Demo data
-              </Badge>
+              </StatusChip>
             )}
           </div>
           <div className="text-[12px] text-muted">{items.length} dishes</div>
         </div>
       </div>
 
-      {/* Sticky Combo Partner Hint */}
+      {/* Appetizing Sprite Header Banner */}
+      <div
+        className="h-24 rounded-[18px] cg-food-sprite relative overflow-hidden border border-cardLine"
+        style={{ backgroundPosition: spritePos }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+        <div className="absolute bottom-2.5 left-3 flex items-center gap-2">
+          <StatusChip color="green" className="!bg-white/95">
+            {t('home.inWindow')}
+          </StatusChip>
+        </div>
+      </div>
+
+      {/* Sticky Combo Partner Hint matching .hint in style.css */}
       {topPartner && (
-        <div className="sticky top-[58px] z-10">
+        <div className="sticky top-[74px] z-10">
           <Link
             to={`/app/restaurant/${topPartner.id}`}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-tint border border-accent/30 text-[12px] font-semibold text-accent shadow-xs hover:border-accent"
+            className="flex items-center gap-2 px-3.5 py-3 rounded-[14px] bg-tint border border-accent/20 text-[13px] font-semibold text-ink hover:brightness-95"
           >
-            <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Layers className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
             <span>{t('menu.comboHint', { partner: topPartner.name })}</span>
           </Link>
         </div>
@@ -97,7 +116,7 @@ export function RestaurantMenuPage() {
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((k) => (
-            <Card key={k} className="p-3.5 space-y-2">
+            <Card key={k} className="p-4 space-y-2">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-20" />
             </Card>
@@ -110,15 +129,15 @@ export function RestaurantMenuPage() {
           hint={t('menu.emptyHint')}
         />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {Object.entries(grouped).map(([category, catItems]) => (
-            <section key={category} className="space-y-2">
-              <div className="flex items-center justify-between">
+            <Card key={category} className="p-4 space-y-1">
+              <div className="flex items-center justify-between pb-2">
                 <h2 className="text-[16px] font-bold text-ink">{category}</h2>
                 <Badge tone="neutral">{catItems.length}</Badge>
               </div>
 
-              <Card className="divide-y divide-line overflow-hidden">
+              <div className="divide-y divide-[#EEEEEE]">
                 {catItems.map((item) => {
                   const inCart = itemsInCart.find(
                     (c) => Number(c.itemId) === Number(item.id) && Number(c.restaurantId) === Number(id)
@@ -126,24 +145,20 @@ export function RestaurantMenuPage() {
                   const qty = inCart?.qty || 0;
 
                   return (
-                    <div key={item.id} className="p-3.5 flex items-center justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
+                    <div key={item.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 text-[14px] font-medium text-ink">
                           <span
                             aria-label={item.is_veg ? t('menu.veg') : t('menu.nonVeg')}
-                            className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
-                              item.is_veg ? 'border-success' : 'border-accent'
+                            className={`font-bold text-[12px] shrink-0 ${
+                              item.is_veg ? 'text-success' : 'text-[#995534]'
                             }`}
                           >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                item.is_veg ? 'bg-success' : 'bg-accent'
-                              }`}
-                            />
+                            {item.is_veg ? '●' : '▲'}
                           </span>
-                          <span className="text-[14px] font-medium text-ink">{item.name}</span>
+                          <span className="truncate">{item.name}</span>
                         </div>
-                        <PriceText value={item.price} className="text-[14px] block" />
+                        <PriceText value={item.price} className="text-[14px] font-bold block" />
                       </div>
 
                       {!item.available ? (
@@ -152,38 +167,39 @@ export function RestaurantMenuPage() {
                         <button
                           type="button"
                           onClick={() => handleAdd(item)}
-                          className="shrink-0 px-3.5 py-1.5 rounded-lg border border-accent text-accent hover:bg-tint text-[12px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          className="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-accentSolid text-white hover:bg-accentHover text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
                         >
-                          + {t('menu.add')}
+                          <Plus className="w-4 h-4" aria-hidden="true" />
+                          {t('menu.add')}
                         </button>
                       ) : (
-                        <div className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-accent bg-tint/50 px-1.5 py-1">
+                        <div className="shrink-0 inline-flex items-center gap-2.5">
                           <button
                             type="button"
                             onClick={() => decrement(item.id)}
                             aria-label={`Remove one ${item.name}`}
-                            className="w-6 h-6 rounded bg-white border border-line flex items-center justify-center text-ink hover:border-accent"
+                            className="w-9 h-9 rounded-xl border border-line bg-white flex items-center justify-center text-ink hover:bg-[#F3F4F5]"
                           >
-                            <Minus className="w-3.5 h-3.5" />
+                            <Minus className="w-4 h-4" />
                           </button>
-                          <span className="text-[13px] font-bold text-ink min-w-[16px] text-center">
+                          <span className="text-[14px] font-bold text-ink min-w-[16px] text-center">
                             {qty}
                           </span>
                           <button
                             type="button"
                             onClick={() => increment(item.id)}
                             aria-label={`Add one more ${item.name}`}
-                            className="w-6 h-6 rounded bg-white border border-line flex items-center justify-center text-ink hover:border-accent"
+                            className="w-9 h-9 rounded-xl bg-accentSolid text-white flex items-center justify-center hover:bg-accentHover"
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-4 h-4" />
                           </button>
                         </div>
                       )}
                     </div>
                   );
                 })}
-              </Card>
-            </section>
+              </div>
+            </Card>
           ))}
         </div>
       )}

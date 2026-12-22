@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Layers, MapPin, Search, Sparkles, Star, Users, Utensils } from 'lucide-react';
+import { Heart, MapPin, Search, Sparkles, Star, Users, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
+import {
+  getFoodSpritePosition,
+  readFavoriteIds,
+  writeFavoriteIds,
+} from '../../utils/foodSprites';
 import {
   Badge,
   Card,
@@ -12,7 +17,18 @@ import {
   EmptyState,
   FillBar,
   Skeleton,
+  StatusChip,
 } from '../../components/ui';
+
+function formatWindowClock(iso) {
+  if (!iso) return '7:00 PM';
+  return new Intl.DateTimeFormat('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(iso));
+}
 
 export function StudentHomePage() {
   const { t } = useTranslation();
@@ -22,6 +38,7 @@ export function StudentHomePage() {
   const campusId = user?.campusId || 1;
   const [search, setSearch] = useState('');
   const [vegOnly, setVegOnly] = useState(false);
+  const [favIds, setFavIds] = useState(() => readFavoriteIds());
 
   const { data: winSummary, isLoading: winLoading } = useQuery({
     queryKey: ['campus-next-window', campusId],
@@ -40,121 +57,165 @@ export function StudentHomePage() {
   });
 
   const restaurants = restData?.restaurants || [];
+  const firstName = (user?.name || 'Student').split(' ')[0];
+  const winObj = winSummary?.window;
+
+  const toggleFavorite = (restaurantId) => {
+    setFavIds((prev) => {
+      const idNum = Number(restaurantId);
+      const next = prev.includes(idNum)
+        ? prev.filter((x) => x !== idNum)
+        : [...prev, idNum];
+      writeFavoriteIds(next);
+      return next;
+    });
+  };
 
   return (
-    <div className="p-4 space-y-4">
-      {/* Live Countdown + FillBar */}
-      <Card className="p-3.5 space-y-3 bg-tint/50 border-accent/20">
+    <div className="p-4 space-y-5">
+      {/* Greeting & Hostel Location */}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-[23px] font-extrabold tracking-[-0.8px] text-ink leading-tight">
+            {user?.language === 'ta' ? `வணக்கம், ${firstName}` : `Hi, ${firstName}`}
+          </h1>
+          <p className="text-[12px] text-muted mt-1 inline-flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-ink shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {user?.campusName || 'BIT Sathy'} · {user?.hostelBlockName || 'Hostel'} · Room{' '}
+              {user?.roomNo || '—'}
+            </span>
+          </p>
+        </div>
+        {(restData?.demoData || restData?.source === 'mock_fallback') && (
+          <StatusChip color="green">Demo data</StatusChip>
+        )}
+      </div>
+
+      {/* Warm Peach Hero Window Card with Masked Rider Art */}
+      <section className="relative rounded-[19px] bg-hero overflow-hidden p-4 isolate">
+        <img
+          src="/rider.png"
+          alt=""
+          className="cg-hero-art-student absolute top-1 right-0 w-[50%] h-[136px] object-cover object-[62%_center] -z-10 pointer-events-none select-none opacity-90"
+        />
+
         {winLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-7 w-full rounded-full" />
+          <div className="space-y-3 py-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-8 w-44" />
+            <Skeleton className="h-2 w-full" />
             <Skeleton className="h-4 w-3/4" />
           </div>
         ) : (
-          <>
-            <CountdownPill windowData={winSummary?.window} className="w-full justify-center" />
+          <div className="space-y-3">
+            <div>
+              <div className="text-[11px] font-bold tracking-[1.4px] uppercase text-ink">
+                {user?.language === 'ta' ? 'இன்றைய நேரம்' : "Tonight's window"}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="text-[28px] font-extrabold tracking-[-1.2px] leading-none text-ink">
+                  {formatWindowClock(winObj?.startsAt)}
+                </span>
+                <CountdownPill windowData={winObj} compact />
+              </div>
+              <div className="mt-1.5 w-[52%] text-[12px] text-muted leading-snug">
+                <CountdownPill
+                  windowData={winObj}
+                  className="!bg-transparent !border-0 !p-0 !text-[12px] !text-ink !font-medium !rounded-none"
+                />
+              </div>
+            </div>
+
             <FillBar
               ordersCount={winSummary?.fill?.ordersCount || 0}
               target={winSummary?.fill?.target || 150}
               runsConfirmed={winSummary?.runsConfirmed || 0}
             />
-            <div className="text-[12px] text-muted">{t('home.gateHint')}</div>
-          </>
-        )}
-      </Card>
 
-      {/* Feature Banner Cards */}
+            <div className="text-[12px] font-medium text-muted">{t('home.gateHint')}</div>
+          </div>
+        )}
+      </section>
+
+      {/* 3-Column Pastel Quick Actions */}
       <div className="grid grid-cols-3 gap-2">
         <Link
           to="/app/captain"
-          className="p-2.5 rounded-xl border border-line bg-white hover:border-accent transition-colors space-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="rounded-[17px] bg-[#F2EFFF] p-2.5 flex flex-col items-center text-center gap-2 hover:-translate-y-0.5 hover:shadow-lift transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
         >
-          <div className="w-7 h-7 rounded-lg bg-tint text-accent flex items-center justify-center">
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="text-[12px] font-bold text-ink leading-tight">
+          <span className="w-11 h-11 rounded-[15px] bg-white/75 text-[#7046BC] grid place-items-center shrink-0">
+            <Sparkles className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="text-[12px] font-bold text-ink leading-tight">
             {t('home.banners.captainTitle')}
-          </div>
-          <div className="text-[11px] text-muted leading-snug">
-            {t('home.banners.captainDesc')}
-          </div>
+          </span>
         </Link>
 
         <button
           type="button"
           onClick={() => navigate(restaurants[0] ? `/app/restaurant/${restaurants[0].id}` : '/app/home')}
-          className="text-left p-2.5 rounded-xl border border-line bg-white hover:border-accent transition-colors space-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="rounded-[17px] bg-[#FFF1E4] p-2.5 flex flex-col items-center text-center gap-2 hover:-translate-y-0.5 hover:shadow-lift transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
         >
-          <div className="w-7 h-7 rounded-lg bg-tint text-accent flex items-center justify-center">
-            <Layers className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="text-[12px] font-bold text-ink leading-tight">
+          <span className="w-11 h-11 rounded-[15px] bg-white/75 text-[#A45128] grid place-items-center shrink-0">
+            <Utensils className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="text-[12px] font-bold text-ink leading-tight">
             {t('home.banners.comboTitle')}
-          </div>
-          <div className="text-[11px] text-muted leading-snug">
-            {t('home.banners.comboDesc')}
-          </div>
+          </span>
         </button>
 
         <Link
           to="/app/squad"
-          className="p-2.5 rounded-xl border border-line bg-white hover:border-accent transition-colors space-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="rounded-[17px] bg-[#E7F6EE] p-2.5 flex flex-col items-center text-center gap-2 hover:-translate-y-0.5 hover:shadow-lift transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
         >
-          <div className="w-7 h-7 rounded-lg bg-tint text-accent flex items-center justify-center">
-            <Users className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="text-[12px] font-bold text-ink leading-tight">
+          <span className="w-11 h-11 rounded-[15px] bg-white/75 text-[#217353] grid place-items-center shrink-0">
+            <Users className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="text-[12px] font-bold text-ink leading-tight">
             {t('home.banners.squadTitle')}
-          </div>
-          <div className="text-[11px] text-muted leading-snug">
-            {t('home.banners.squadDesc')}
-          </div>
+          </span>
         </Link>
       </div>
 
-      {/* Search & Veg Filter */}
+      {/* Campus Kitchens Header + Search + Toggle */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-[16px] font-bold text-ink truncate">{t('home.restaurantsTitle')}</h1>
-            {(restData?.demoData || restData?.source === 'mock_fallback') && (
-              <Badge tone="warning" className="text-[10px] shrink-0">
-                Demo data
-              </Badge>
-            )}
-          </div>
+          <h2 className="text-[18px] font-bold tracking-[-0.5px] text-ink truncate">
+            {t('home.restaurantsTitle')}
+          </h2>
+
           <button
             type="button"
             onClick={() => setVegOnly((v) => !v)}
             aria-pressed={vegOnly}
-            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              vegOnly
-                ? 'bg-emerald-50 border-success text-success'
-                : 'bg-white border-line text-muted'
-            }`}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-line bg-white text-[12px] font-semibold text-ink hover:bg-[#F3F4F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
           >
-            {t('home.vegOnly')} {vegOnly ? '✓' : ''}
+            <span className={`cg-toggle ${vegOnly ? 'on' : ''}`} aria-hidden="true">
+              <span className="cg-toggle-knob" />
+            </span>
+            <span>{t('home.vegOnly')}</span>
           </button>
         </div>
 
-        <div className="relative">
-          <Search className="w-4 h-4 text-muted absolute left-3 top-2.5" aria-hidden="true" />
+        <div className="flex items-center gap-2 px-3 rounded-xl border border-line bg-white focus-within:ring-2 focus-within:ring-[#244F42]">
+          <Search className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('home.searchPlaceholder')}
             aria-label={t('home.searchPlaceholder')}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-line bg-white text-[14px] focus:outline-none focus:border-accent"
+            className="w-full py-2.5 bg-transparent text-[14px] text-ink focus:outline-none"
           />
         </div>
 
-        {/* Restaurant List */}
+        {/* Horizontal Restaurant Cards matching Campus-Gate-UI */}
         {restLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((k) => (
               <Card key={k} className="p-3 flex gap-3">
-                <Skeleton className="w-20 h-20 rounded-xl shrink-0" />
+                <Skeleton className="w-24 h-24 rounded-xl shrink-0" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="h-3 w-1/2" />
@@ -170,50 +231,75 @@ export function StudentHomePage() {
             hint={t('home.noRestaurantsHint')}
           />
         ) : (
-          <div className="space-y-2.5">
-            {restaurants.map((r) => (
-              <Link
-                key={r.id}
-                to={`/app/restaurant/${r.id}`}
-                className="block rounded-xl border border-line bg-white hover:border-accent transition-colors p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <div className="flex gap-3">
-                  <img
-                    src={r.imageUrl}
-                    alt={r.name}
-                    className="w-20 h-20 rounded-xl object-cover border border-line shrink-0 bg-tint"
-                  />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-[14px] font-bold text-ink leading-snug truncate">
-                        {r.name}
-                      </h2>
-                      <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-ink shrink-0">
-                        <Star className="w-3.5 h-3.5 text-accent fill-accent" aria-hidden="true" />
-                        {Number(r.rating).toFixed(1)}
-                      </span>
+          <div className="space-y-3">
+            {restaurants.map((r) => {
+              const spritePos = getFoodSpritePosition(r);
+              const isFav = favIds.includes(Number(r.id));
+              return (
+                <div key={r.id} className="relative group">
+                  <Link
+                    to={`/app/restaurant/${r.id}`}
+                    className="flex rounded-[18px] border border-cardLine bg-white shadow-card hover:-translate-y-0.5 hover:shadow-lift overflow-hidden transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
+                  >
+                    <div
+                      className="w-[33%] min-h-[108px] cg-food-sprite shrink-0 relative bg-hero"
+                      style={{ backgroundPosition: spritePos }}
+                      aria-hidden="true"
+                    />
+
+                    <div className="flex-1 min-w-0 p-3 flex flex-col justify-between gap-1.5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-[14px] font-bold text-ink leading-snug truncate">
+                            {r.name}
+                          </h3>
+                          <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-success shrink-0">
+                            <Star className="w-3.5 h-3.5 fill-success text-success" aria-hidden="true" />
+                            {Number(r.rating).toFixed(1)}
+                          </span>
+                        </div>
+                        <p className="text-[12px] text-muted mt-0.5 truncate">
+                          {r.cuisine} · {Number(r.distanceKm).toFixed(2)} km
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {r.inWindow ? (
+                          <StatusChip color="green" className="!py-0.5 !px-2 !text-[11px]">
+                            {t('home.inWindow')}
+                          </StatusChip>
+                        ) : (
+                          <Badge tone="neutral" className="!py-0.5 !px-2 !text-[11px]">
+                            {t('home.outsideWindow')}
+                          </Badge>
+                        )}
+                        {r.vegOnly && (
+                          <Badge tone="success" className="!py-0.5 !px-2 !text-[11px]">
+                            {t('menu.veg')}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
+                  </Link>
 
-                    <div className="text-[12px] text-muted truncate">{r.cuisine}</div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="inline-flex items-center gap-1 text-[12px] text-muted mr-1">
-                        <MapPin className="w-3 h-3 text-accent" aria-hidden="true" />
-                        {Number(r.distanceKm).toFixed(2)} km
-                      </span>
-
-                      {r.inWindow ? (
-                        <Badge tone="accent">{t('home.inWindow')}</Badge>
-                      ) : (
-                        <Badge tone="neutral">{t('home.outsideWindow')}</Badge>
-                      )}
-
-                      {r.vegOnly && <Badge tone="success">{t('menu.veg')}</Badge>}
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleFavorite(r.id)}
+                    aria-label={`Save ${r.name}`}
+                    className={`absolute top-2 left-2 w-8 h-8 rounded-full grid place-items-center shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42] ${
+                      isFav
+                        ? 'bg-[#FFE3EB] text-[#A92F47]'
+                        : 'bg-white/95 text-muted hover:text-ink'
+                    }`}
+                  >
+                    <Heart
+                      className={`w-4 h-4 ${isFav ? 'fill-[#A92F47]' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

@@ -9,3 +9,4 @@ export { ToastProvider, useToast } from './Toast';
 export { Skeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
 export { PriceText } from './PriceText';
+export { BrandMark } from './BrandMark';

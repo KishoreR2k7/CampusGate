@@ -22,6 +22,7 @@ services:
       - campusgate
 
   server:
+    image: campusgate-server:dev
     build:
       context: .
       dockerfile: server/Dockerfile
@@ -47,6 +48,7 @@ services:
       - campusgate
 
   client:
+    image: campusgate-client:dev
     build:
       context: .
       dockerfile: client/Dockerfile

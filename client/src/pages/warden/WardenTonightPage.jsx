@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Clock, PackageCheck, Shield, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, LockKeyhole, PackageCheck } from 'lucide-react';
 import { http } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../hooks/useSocket';
-import { Badge, Button, Card, EmptyState, Skeleton, StatusChip, useToast } from '../../components/ui';
+import { Button, Card, EmptyState, Skeleton, StatusChip, useToast } from '../../components/ui';
 
 function formatShortTime(iso) {
   if (!iso) return '—';
@@ -43,7 +43,6 @@ export function WardenTonightPage() {
     queryFn: async () => (await http.get(`/warden/${campusId}/alerts`)).data,
   });
 
-  // Live updates within <1s via Socket.IO
   useEffect(() => {
     if (!socket) return;
     const refresh = () => {
@@ -102,18 +101,18 @@ export function WardenTonightPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold text-ink">W1 Tonight Dashboard</h1>
+          <h1 className="text-[28px] font-extrabold tracking-[-1px] text-ink">Tonight</h1>
           <p className="text-[13px] text-muted">
             {tonight?.window
-              ? `${tonight.window.label} • ${tonight.window.date} (${tonight.window.status})`
+              ? `${tonight.window.label} · ${tonight.window.date} (${tonight.window.status})`
               : 'No active gate window loaded'}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={connected ? 'success' : 'neutral'}>
+          <StatusChip color={connected ? 'green' : 'grey'}>
             {connected ? 'Live Updates On' : 'Syncing'}
-          </Badge>
+          </StatusChip>
           {demoMode && (
             <Button
               size="sm"
@@ -121,38 +120,38 @@ export function WardenTonightPage() {
               disabled={demoUncollectedMut.isPending}
               onClick={() => demoUncollectedMut.mutate()}
             >
-              <Clock className="w-3.5 h-3.5 text-warning" />
-              Demo: Fast-forward 15m Uncollected
+              <Clock className="w-3.5 h-3.5 text-warning" aria-hidden="true" />
+              Fast-forward 15 min
             </Button>
           )}
         </div>
       </div>
 
-      {/* Explicit Student Privacy Guarantee Banner */}
-      <Card className="p-3.5 bg-emerald-50 border-success/25 flex items-center gap-2.5 text-[13px] font-semibold text-success">
-        <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
-        <span>Food items are private and never shown here. Only hostel parcel status is logged.</span>
-      </Card>
-
-      {/* Stat Cards */}
+      {/* Stat KPI Cards with Campus-Gate-UI top green accent */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4">
-          <div className="text-[12px] font-semibold text-muted uppercase">Expected</div>
-          <div className="text-[28px] font-bold text-ink mt-1">{stats.expected}</div>
+        <Card className="p-5 cg-dash-kpi">
+          <p className="text-[13px] text-muted font-medium">Expected</p>
+          <div className="text-[28px] font-extrabold tracking-[-1px] text-ink mt-2">
+            {stats.expected}
+          </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-[12px] font-semibold text-muted uppercase">Arrived at Gate</div>
-          <div className="text-[28px] font-bold text-warning mt-1">{stats.arrived}</div>
+        <Card className="p-5 cg-dash-kpi">
+          <p className="text-[13px] text-muted font-medium">Arrived</p>
+          <div className="text-[28px] font-extrabold tracking-[-1px] text-ink mt-2">
+            {stats.arrived}
+          </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-[12px] font-semibold text-muted uppercase">Collected</div>
-          <div className="text-[28px] font-bold text-success mt-1">{stats.collected}</div>
+        <Card className="p-5 cg-dash-kpi">
+          <p className="text-[13px] text-muted font-medium">Collected</p>
+          <div className="text-[28px] font-extrabold tracking-[-1px] text-success mt-2">
+            {stats.collected}
+          </div>
         </Card>
-        <Card className={`p-4 ${stats.uncollected > 0 ? 'border-red-300 bg-red-50/40' : ''}`}>
-          <div className="text-[12px] font-semibold text-muted uppercase">Uncollected (&gt;15m)</div>
+        <Card className="p-5 cg-dash-kpi">
+          <p className="text-[13px] text-muted font-medium">Uncollected</p>
           <div
-            className={`text-[28px] font-bold mt-1 ${
-              stats.uncollected > 0 ? 'text-red-600' : 'text-ink'
+            className={`text-[28px] font-extrabold tracking-[-1px] mt-2 ${
+              stats.uncollected > 0 ? 'text-danger' : 'text-ink'
             }`}
           >
             {stats.uncollected}
@@ -160,153 +159,150 @@ export function WardenTonightPage() {
         </Card>
       </div>
 
-      {/* Alerts Panel */}
-      <Card className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
+      {/* Privacy Notice matching Campus-Gate-UI .hint */}
+      <div className="p-4 rounded-[14px] bg-tint flex items-center gap-2.5 text-[14px] font-medium text-ink">
+        <LockKeyhole className="w-[18px] h-[18px] text-accent shrink-0" aria-hidden="true" />
+        <span>Food items are private and never shown here. Only hostel parcel status is logged.</span>
+      </div>
+
+      {/* 2-Column Log & Alerts matching .grid.cols */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <Card className="lg:col-span-8 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[20px] font-extrabold tracking-[-0.5px] text-ink">
+              Pickup log ({filteredParcels.length})
+            </h2>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={blockFilter}
+                onChange={(e) => setBlockFilter(e.target.value)}
+                aria-label="Filter by hostel block"
+                className="px-3 py-2 rounded-xl border border-line text-[13px] bg-white text-ink"
+              >
+                <option value="all">All blocks</option>
+                {blocks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                aria-label="Filter by status"
+                className="px-3 py-2 rounded-xl border border-line text-[13px] bg-white text-ink"
+              >
+                <option value="all">All statuses</option>
+                <option value="at_gate">Arrived</option>
+                <option value="collected">Collected</option>
+                <option value="uncollected">Uncollected</option>
+              </select>
+            </div>
+          </div>
+
+          {tonightLoading ? (
+            <Skeleton className="h-48 w-full" />
+          ) : filteredParcels.length === 0 ? (
+            <EmptyState
+              icon={PackageCheck}
+              title="No matching records"
+              hint="Try clearing the block or status filter."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[14px] border-collapse">
+                <thead>
+                  <tr className="border-b border-[#EEEEEE] text-muted text-[12px]">
+                    <th className="py-3 pr-3 font-semibold">Student</th>
+                    <th className="py-3 px-3 font-semibold">Room</th>
+                    <th className="py-3 px-3 font-semibold">Block</th>
+                    <th className="py-3 px-3 font-semibold">Run</th>
+                    <th className="py-3 px-3 font-semibold">Status</th>
+                    <th className="py-3 px-3 font-semibold">Arrived</th>
+                    <th className="py-3 pl-3 font-semibold">Collected</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EEEEEE]">
+                  {filteredParcels.map((p) => {
+                    const chip = parcelChip(p.status);
+                    return (
+                      <tr key={p.id} className="hover:bg-[#FAFBFB]">
+                        <td className="py-3.5 pr-3 font-semibold text-ink whitespace-nowrap">
+                          {p.studentName}{' '}
+                          <span className="text-[12px] font-normal text-muted">#{p.id}</span>
+                        </td>
+                        <td className="py-3.5 px-3 font-mono text-ink whitespace-nowrap">
+                          {p.room || '—'}
+                        </td>
+                        <td className="py-3.5 px-3 text-muted whitespace-nowrap">{p.block}</td>
+                        <td className="py-3.5 px-3 text-muted whitespace-nowrap">
+                          {p.runNo ? `#${p.runNo}` : '—'}
+                        </td>
+                        <td className="py-3.5 px-3 whitespace-nowrap">
+                          <StatusChip color={chip.color}>{chip.label}</StatusChip>
+                        </td>
+                        <td className="py-3.5 px-3 text-muted whitespace-nowrap">
+                          {formatShortTime(p.arrivedAt)}
+                        </td>
+                        <td className="py-3.5 pl-3 text-muted whitespace-nowrap">
+                          {formatShortTime(p.collectedAt)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-4 p-5 space-y-3">
+          <div className="flex items-center gap-2">
             <AlertTriangle
-              className={`w-4 h-4 ${openAlerts.length > 0 ? 'text-red-600' : 'text-muted'}`}
+              className={`w-4 h-4 ${openAlerts.length > 0 ? 'text-danger' : 'text-muted'}`}
               aria-hidden="true"
             />
-            Hostel Alerts ({openAlerts.length} open)
-          </div>
-        </div>
-
-        {openAlerts.length === 0 ? (
-          <div className="text-[13px] text-muted flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-success" />
-            All clear — no unresolved uncollected parcel alerts.
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {openAlerts.map((al) => (
-              <div
-                key={al.id}
-                className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
-                  al.type === 'uncollected'
-                    ? 'bg-red-50 border-red-200'
-                    : 'bg-amber-50 border-warning/30'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <StatusChip color={al.type === 'uncollected' ? 'red' : 'amber'}>
-                    {al.type.toUpperCase()}
-                  </StatusChip>
-                  <div className="text-[13px] text-ink">
-                    <span className="font-bold">{al.studentName}</span> ({al.block} · Room{' '}
-                    {al.room || '—'}) — Order #{al.orderId}
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={resolveMut.isPending}
-                  onClick={() => resolveMut.mutate(al.id)}
-                >
-                  Resolve
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {/* Filter & Live Table */}
-      <Card className="p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-accent" aria-hidden="true" />
-            <h2 className="text-[16px] font-bold text-ink">
-              Live Gate Log ({filteredParcels.length})
+            <h2 className="text-[20px] font-extrabold tracking-[-0.5px] text-ink">
+              Open alerts ({openAlerts.length})
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={blockFilter}
-              onChange={(e) => setBlockFilter(e.target.value)}
-              aria-label="Filter by hostel block"
-              className="px-3 py-1.5 rounded-lg border border-line text-[13px] bg-white text-ink"
-            >
-              <option value="all">All Hostel Blocks</option>
-              {blocks.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex gap-1">
-              {[
-                { key: 'all', label: 'All' },
-                { key: 'at_gate', label: 'Arrived' },
-                { key: 'collected', label: 'Collected' },
-                { key: 'uncollected', label: 'Uncollected' },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.key)}
-                  className={`px-2.5 py-1 rounded-lg border text-[12px] font-semibold ${
-                    statusFilter === tab.key
-                      ? 'bg-tint border-accent text-accent'
-                      : 'bg-white border-line text-muted hover:text-ink'
-                  }`}
+          {openAlerts.length === 0 ? (
+            <p className="text-[13px] text-muted flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+              All clear — pickup reminder after 15 minutes.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {openAlerts.map((al) => (
+                <div
+                  key={al.id}
+                  className="p-3.5 rounded-[14px] bg-tint space-y-2"
                 >
-                  {tab.label}
-                </button>
+                  <div className="flex items-center justify-between gap-2">
+                    <StatusChip color={al.type === 'uncollected' ? 'red' : 'amber'}>
+                      {al.type.toUpperCase()}
+                    </StatusChip>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={resolveMut.isPending}
+                      onClick={() => resolveMut.mutate(al.id)}
+                    >
+                      Resolve
+                    </Button>
+                  </div>
+                  <div className="text-[13px] text-ink">
+                    <b>{al.studentName}</b> · {al.block} · Room {al.room || '—'} · #{al.orderId}
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {tonightLoading ? (
-          <Skeleton className="h-48 w-full" />
-        ) : filteredParcels.length === 0 ? (
-          <EmptyState
-            icon={PackageCheck}
-            title="No parcels match your filter"
-            hint="Try clearing the block or status filter."
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
-              <thead>
-                <tr className="border-b border-line text-muted text-[12px] uppercase">
-                  <th className="py-2 pr-3">Student</th>
-                  <th className="py-2 px-3">Block</th>
-                  <th className="py-2 px-3">Room</th>
-                  <th className="py-2 px-3">Run #</th>
-                  <th className="py-2 px-3">Status</th>
-                  <th className="py-2 px-3">Arrived At</th>
-                  <th className="py-2 pl-3">Collected At</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredParcels.map((p) => {
-                  const chip = parcelChip(p.status);
-                  return (
-                    <tr key={p.id} className="hover:bg-[#F8F9FA]">
-                      <td className="py-2.5 pr-3 font-semibold text-ink">
-                        {p.studentName}{' '}
-                        <span className="text-[11px] font-normal text-muted">#{p.id}</span>
-                      </td>
-                      <td className="py-2.5 px-3 text-muted">{p.block}</td>
-                      <td className="py-2.5 px-3 font-mono text-ink">{p.room || '—'}</td>
-                      <td className="py-2.5 px-3 text-muted">{p.runNo ? `Run ${p.runNo}` : '—'}</td>
-                      <td className="py-2.5 px-3">
-                        <StatusChip color={chip.color}>{chip.label}</StatusChip>
-                      </td>
-                      <td className="py-2.5 px-3 text-muted">{formatShortTime(p.arrivedAt)}</td>
-                      <td className="py-2.5 pl-3 text-muted">{formatShortTime(p.collectedAt)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

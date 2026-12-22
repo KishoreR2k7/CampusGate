@@ -1,3 +1,17 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/i.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('/fonts/t.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,6 +21,79 @@
   body {
     font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
     color: #1F2328;
-    background-color: #FFF3EA;
+    background-color: #F2F4F6;
   }
+
+  button,
+  a {
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.cg-hero-art {
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+
+.cg-hero-art-student {
+  mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(0deg, transparent, #000 18%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(0deg, transparent, #000 18%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.cg-poster-art {
+  mask-image: linear-gradient(transparent, #000 18%);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%);
+}
+
+.cg-food-sprite {
+  background-image: url('/food.png');
+  background-size: 205% 205%;
+  background-repeat: no-repeat;
+}
+
+.cg-toggle {
+  width: 34px;
+  height: 20px;
+  border-radius: 12px;
+  background: #C3C8CC;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.cg-toggle-knob {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  transition: transform 0.18s ease;
+}
+
+.cg-toggle.on {
+  background: #1E7F4F;
+}
+
+.cg-toggle.on .cg-toggle-knob {
+  transform: translateX(14px);
+}
+
+.cg-dash-kpi {
+  border-top: 3px solid #227251 !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

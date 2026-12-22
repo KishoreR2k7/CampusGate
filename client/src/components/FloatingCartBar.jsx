@@ -14,11 +14,11 @@ export function FloatingCartBar() {
   const formattedTotal = subtotal % 1 === 0 ? String(subtotal) : subtotal.toFixed(2);
 
   return (
-    <div className="fixed bottom-[64px] left-1/2 -translate-x-1/2 z-30 w-full max-w-[390px] px-3 pointer-events-none">
+    <div className="fixed bottom-[78px] left-1/2 -translate-x-1/2 z-30 w-full max-w-[390px] px-3.5 pointer-events-none">
       <button
         type="button"
         onClick={() => navigate('/app/cart')}
-        className="pointer-events-auto w-full py-3 px-4 rounded-xl bg-accentSolid text-white shadow-lg flex items-center justify-between gap-2 text-[13px] font-semibold hover:bg-[#AD4600] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="pointer-events-auto w-full py-3.5 px-4 rounded-[14px] bg-accentSolid hover:bg-accentHover text-white shadow-[0_4px_22px_rgba(0,0,0,0.16)] flex items-center justify-between gap-2 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-dark"
       >
         <div className="flex items-center gap-2 min-w-0">
           <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />

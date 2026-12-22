@@ -9,7 +9,7 @@ import {
   Clock,
   Delete,
   PackageCheck,
-  QrCode,
+  ScanQrCode,
   ShieldCheck,
 } from 'lucide-react';
 import { http } from '../../api/http';
@@ -24,7 +24,7 @@ export function GateDeskPage() {
   const [otpInput, setOtpInput] = useState('');
   const [qrInput, setQrInput] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
-  const [verifiedPayload, setVerifiedPayload] = useState(null); // { method, otp, qrToken, orderId, order }
+  const [verifiedPayload, setVerifiedPayload] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
   const [handedSuccess, setHandedSuccess] = useState(null);
 
@@ -36,7 +36,6 @@ export function GateDeskPage() {
     queryFn: async () => (await http.get('/gate/pending')).data,
   });
 
-  // Live socket refresh on arrival or handover
   useEffect(() => {
     if (!socket) return;
     const refresh = () => {
@@ -50,7 +49,6 @@ export function GateDeskPage() {
     };
   }, [socket, queryClient]);
 
-  // Cleanup camera on unmount
   useEffect(() => {
     return () => {
       if (scannerRef.current) {
@@ -90,7 +88,7 @@ export function GateDeskPage() {
       setQrInput('');
       setSelectedOrderId(null);
       queryClient.invalidateQueries({ queryKey: ['gate-pending'] });
-      showToast(`Order #${res.order.id} marked handed over!`, 'success');
+      showToast(`Handover recorded · Order #${res.order.id}`, 'success');
     },
     onError: (err) => {
       setErrorMsg(err?.response?.data?.error?.message || 'Handover failed');
@@ -114,7 +112,7 @@ export function GateDeskPage() {
         },
         () => {}
       );
-    } catch (err) {
+    } catch {
       setCameraActive(false);
       setErrorMsg('Camera unavailable in this browser — paste QR token or use the OTP keypad.');
     }
@@ -147,45 +145,41 @@ export function GateDeskPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold text-ink">G1 Gate Handover Desk</h1>
+          <h1 className="text-[28px] font-extrabold tracking-[-1px] text-ink">Handoff</h1>
           <p className="text-[13px] text-muted">
             Scan student QR or enter 6-digit OTP. Food items are hidden for privacy.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone={connected ? 'success' : 'neutral'}>
-            {connected ? 'Live Socket Connected' : 'Syncing'}
-          </Badge>
+          <StatusChip color={connected ? 'green' : 'grey'}>
+            {connected ? 'Live Socket' : 'Syncing'}
+          </StatusChip>
           <Badge tone="accent">{pending.length} Pending at Gate</Badge>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Camera QR Scanner + Large Touch OTP Keypad */}
+        {/* Left: Dark Scan QR + 6-Digit Touch OTP Keypad matching Campus-Gate-UI */}
         <div className="lg:col-span-5 space-y-5">
-          {/* QR Scanner Panel */}
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
-                <QrCode className="w-5 h-5 text-accent" aria-hidden="true" />
-                QR Scanner
-              </div>
-              <Button
-                size="sm"
-                variant={cameraActive ? 'secondary' : 'primary'}
-                onClick={cameraActive ? stopScanner : startScanner}
-              >
-                {cameraActive ? (
-                  <>
-                    <CameraOff className="w-4 h-4" /> Stop Camera
-                  </>
-                ) : (
-                  <>
-                    <Camera className="w-4 h-4" /> Start Camera
-                  </>
-                )}
-              </Button>
-            </div>
+          <Card className="p-5 space-y-4">
+            <Button
+              type="button"
+              variant="dark"
+              onClick={cameraActive ? stopScanner : startScanner}
+              className="w-full h-[68px] text-[18px]"
+            >
+              {cameraActive ? (
+                <>
+                  <CameraOff className="w-6 h-6" aria-hidden="true" />
+                  Stop Camera
+                </>
+              ) : (
+                <>
+                  <ScanQrCode className="w-7 h-7" aria-hidden="true" />
+                  Start Camera
+                </>
+              )}
+            </Button>
 
             <div
               id="gate-qr-reader"
@@ -208,7 +202,7 @@ export function GateDeskPage() {
                 onChange={(e) => setQrInput(e.target.value)}
                 placeholder="Paste / scan QR JWT token..."
                 aria-label="QR Token"
-                className="flex-1 px-3 py-2.5 rounded-xl border border-line text-[13px] font-mono focus:outline-none focus:border-accent"
+                className="flex-1 px-3 py-2.5 rounded-xl border border-line text-[13px] font-mono bg-white focus:outline-none focus:ring-2 focus:ring-[#244F42]"
               />
               <Button type="submit" variant="secondary" disabled={!qrInput.trim() || verifyMut.isPending}>
                 Verify QR
@@ -216,8 +210,7 @@ export function GateDeskPage() {
             </form>
           </Card>
 
-          {/* 6-Digit Touch OTP Keypad */}
-          <Card className="p-4 space-y-3">
+          <Card className="p-5 space-y-3.5">
             <div className="flex items-center justify-between">
               <span className="text-[15px] font-bold text-ink">6-Digit OTP Keypad</span>
               {selectedOrderId && (
@@ -226,22 +219,22 @@ export function GateDeskPage() {
                   onClick={() => setSelectedOrderId(null)}
                   className="text-[12px] font-semibold text-accent hover:underline"
                 >
-                  Locked to Order #{selectedOrderId} (Clear)
+                  Locked to #{selectedOrderId} (Clear)
                 </button>
               )}
             </div>
 
-            <div className="py-3 px-4 rounded-xl bg-[#F6F7F9] border border-line text-center text-[28px] font-mono font-bold tracking-[0.38em] text-ink min-h-[60px] flex items-center justify-center">
+            <div className="py-3 px-4 rounded-xl bg-canvas border border-line text-center text-[32px] font-mono font-extrabold tracking-[6px] text-ink min-h-[62px] flex items-center justify-center">
               {otpInput ? otpInput.padEnd(6, '•') : '••••••'}
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
                 <button
                   key={digit}
                   type="button"
                   onClick={() => handleDigit(digit)}
-                  className="h-[54px] rounded-xl border border-line bg-white hover:bg-tint hover:border-accent active:scale-[0.98] text-[20px] font-bold text-ink transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="min-h-[52px] rounded-xl border border-line bg-white hover:bg-[#F3F4F5] text-[20px] font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244F42]"
                 >
                   {digit}
                 </button>
@@ -252,14 +245,14 @@ export function GateDeskPage() {
                   setOtpInput('');
                   setErrorMsg(null);
                 }}
-                className="h-[54px] rounded-xl border border-line bg-[#F6F7F9] text-[13px] font-bold text-muted hover:text-ink"
+                className="min-h-[52px] rounded-xl border border-line bg-[#F6F7F9] text-[13px] font-bold text-muted hover:text-ink"
               >
-                CLEAR
+                Clear
               </button>
               <button
                 type="button"
                 onClick={() => handleDigit('0')}
-                className="h-[54px] rounded-xl border border-line bg-white hover:bg-tint hover:border-accent text-[20px] font-bold text-ink"
+                className="min-h-[52px] rounded-xl border border-line bg-white hover:bg-[#F3F4F5] text-[20px] font-bold text-ink"
               >
                 0
               </button>
@@ -267,7 +260,7 @@ export function GateDeskPage() {
                 type="button"
                 aria-label="Backspace"
                 onClick={() => setOtpInput((s) => s.slice(0, -1))}
-                className="h-[54px] rounded-xl border border-line bg-[#F6F7F9] flex items-center justify-center text-muted hover:text-ink"
+                className="min-h-[52px] rounded-xl border border-line bg-[#F6F7F9] flex items-center justify-center text-muted hover:text-ink"
               >
                 <Delete className="w-5 h-5" />
               </button>
@@ -275,7 +268,7 @@ export function GateDeskPage() {
 
             <Button
               size="lg"
-              className="w-full h-[52px] text-[15px]"
+              className="w-full"
               disabled={otpInput.length !== 6 || verifyMut.isPending}
               onClick={() =>
                 verifyMut.mutate({
@@ -289,22 +282,20 @@ export function GateDeskPage() {
           </Card>
         </div>
 
-        {/* Right: Result Card + Pending Parcels Sorted by Waiting Time */}
+        {/* Right: Shelf Result Card + Pending Parcels */}
         <div className="lg:col-span-7 space-y-5">
-          {/* Red Error Banner */}
           {errorMsg && (
-            <Card className="p-4 bg-red-50 border-red-300 flex items-start gap-3">
-              <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <Card className="p-4 bg-dangerSoft border-danger/25 flex items-start gap-3">
+              <AlertCircle className="w-6 h-6 text-danger shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <div className="text-[15px] font-bold text-red-700">Verification Failed</div>
-                <p className="text-[14px] text-red-700 mt-0.5">{errorMsg}</p>
+                <div className="text-[15px] font-bold text-danger">Verification Failed</div>
+                <p className="text-[14px] text-danger mt-0.5">{errorMsg}</p>
               </div>
             </Card>
           )}
 
-          {/* Success Handed Over Banner */}
           {handedSuccess && (
-            <Card className="p-5 bg-emerald-50 border-success/30 flex items-center justify-between gap-3">
+            <Card className="p-5 bg-successSoft border-success/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="w-8 h-8 text-success shrink-0" aria-hidden="true" />
                 <div>
@@ -312,43 +303,33 @@ export function GateDeskPage() {
                     Handed Over — Order #{handedSuccess.id}
                   </div>
                   <div className="text-[13px] text-ink">
-                    {handedSuccess.studentName} • Shelf {handedSuccess.shelfNo} • Method{' '}
+                    {handedSuccess.studentName} · Shelf {handedSuccess.shelfNo} · Method{' '}
                     {handedSuccess.method?.toUpperCase()}
                   </div>
                 </div>
               </div>
-              <Badge tone="success">Collected</Badge>
+              <StatusChip color="green">Collected</StatusChip>
             </Card>
           )}
 
-          {/* Verified Result Card with HUGE Shelf Number + Mark Handed Over Button */}
           {verifiedPayload && (
-            <Card className="p-5 border-2 border-accent bg-tint/40 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-[12px] font-bold text-success">
-                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                    Verified via {verifiedPayload.method?.toUpperCase()} • Order #
-                    {verifiedPayload.order.id}
-                  </div>
-                  <h2 className="text-[22px] font-bold text-ink">
-                    {verifiedPayload.order.studentName}
-                  </h2>
-                  <div className="text-[14px] text-muted font-medium">
-                    {verifiedPayload.order.hostelBlock || 'Hostel'} • Room{' '}
-                    {verifiedPayload.order.room || '—'}{' '}
-                    {verifiedPayload.order.runNo ? `• Run #${verifiedPayload.order.runNo}` : ''}
-                  </div>
-                </div>
+            <Card className="p-6 text-center space-y-4 border-2 border-accent">
+              <div className="inline-flex items-center gap-1.5 text-[14px] font-bold text-success">
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                <span>
+                  {verifiedPayload.order.studentName} · {verifiedPayload.order.hostelBlock || 'Hostel'} · Room{' '}
+                  {verifiedPayload.order.room || '—'}
+                </span>
+              </div>
 
-                <div className="px-5 py-3 rounded-2xl bg-white border-2 border-accent text-center shadow-xs">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                    Shelf Rack
-                  </div>
-                  <div className="text-[44px] font-black leading-none text-accent mt-1">
-                    {verifiedPayload.order.shelfNo}
-                  </div>
+              <div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-muted">
+                  Order #{verifiedPayload.order.id}
+                  {verifiedPayload.order.runNo ? ` · Run #${verifiedPayload.order.runNo}` : ''}
                 </div>
+                <h2 className="text-[52px] font-black leading-none tracking-[-2px] text-ink mt-1">
+                  SHELF {verifiedPayload.order.shelfNo}
+                </h2>
               </div>
 
               <Button
@@ -361,21 +342,22 @@ export function GateDeskPage() {
                     orderId: verifiedPayload.orderId,
                   })
                 }
-                className="w-full h-[56px] text-[16px]"
+                className="w-full h-[64px] text-[19px]"
               >
-                <PackageCheck className="w-5 h-5" aria-hidden="true" />
+                <PackageCheck className="w-6 h-6" aria-hidden="true" />
                 {handoffMut.isPending ? 'Recording handover...' : 'Mark handed over'}
               </Button>
             </Card>
           )}
 
-          {/* Pending Parcels List Sorted by Waiting Time */}
-          <Card className="p-4 space-y-3">
+          <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[16px] font-bold text-ink">
-                Pending at Gate ({pending.length})
-              </h2>
-              <span className="text-[12px] text-muted">Sorted by longest wait</span>
+              <div>
+                <h2 className="text-[20px] font-extrabold tracking-[-0.5px] text-ink">
+                  Pending · {pending.length}
+                </h2>
+                <p className="text-[12px] text-muted">Longest wait first</p>
+              </div>
             </div>
 
             {isLoading ? (
@@ -390,7 +372,7 @@ export function GateDeskPage() {
                 hint="When rider runs arrive at the gate, parcels appear here with auto-assigned shelf numbers."
               />
             ) : (
-              <div className="divide-y divide-line max-h-[480px] overflow-y-auto">
+              <div className="divide-y divide-[#EEEEEE] max-h-[480px] overflow-y-auto">
                 {pending.map((p) => {
                   const selected = Number(selectedOrderId) === Number(p.orderId);
                   return (
@@ -401,7 +383,7 @@ export function GateDeskPage() {
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="px-3 py-1.5 rounded-xl bg-white border border-line text-[16px] font-black text-accent shrink-0">
+                        <div className="px-3 py-1.5 rounded-xl bg-white border border-line text-[15px] font-black text-accent shrink-0">
                           {p.shelfNo}
                         </div>
                         <div className="min-w-0">

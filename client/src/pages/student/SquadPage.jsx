@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   Check,
+  ChevronLeft,
   Clock,
   Copy,
   Loader2,
@@ -74,13 +74,11 @@ export function SquadPage() {
     queryFn: async () => (await http.get(`/squads/${squadId}`)).data.squad,
   });
 
-  // Live 1s countdown ticker
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Join Socket.IO squad room and listen for live updates (<1s sync across browsers)
   useEffect(() => {
     if (!socket || !squadId) return;
 
@@ -156,9 +154,9 @@ export function SquadPage() {
   if (isLoading) {
     return (
       <div className="p-4 space-y-3">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-[18px]" />
+        <Skeleton className="h-24 w-full rounded-[18px]" />
+        <Skeleton className="h-24 w-full rounded-[18px]" />
       </div>
     );
   }
@@ -201,7 +199,7 @@ export function SquadPage() {
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      showToast('Invite link copied', 'success');
+      showToast('Link copied', 'success');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       showToast(inviteUrl, 'info');
@@ -209,127 +207,177 @@ export function SquadPage() {
   };
 
   return (
-    <div className="p-4 space-y-4 pb-28">
-      <button
-        type="button"
-        onClick={() => navigate('/app/squad')}
-        className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
-      >
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        All Squads
-      </button>
+    <div className="p-4 space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate('/app/squad')}
+            aria-label="All squads"
+            className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center shrink-0"
+          >
+            <ChevronLeft className="w-5 h-5 text-ink" />
+          </button>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.6px] text-ink truncate">
+            Dinner squad
+          </h1>
+        </div>
+        <StatusChip color={connected ? 'green' : 'grey'}>
+          {connected ? 'Live' : 'Sync'}
+        </StatusChip>
+      </div>
 
-      {/* Header + Countdown + Share */}
-      <Card className="p-4 space-y-3 border-accent/20 bg-gradient-to-b from-tint/60 to-white">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="text-[18px] font-bold text-ink leading-snug">{squad.name}</h1>
-            <p className="text-[12px] text-muted">{squad.windowLabel}</p>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                connected
-                  ? 'bg-emerald-50 text-success border-success/20'
-                  : 'bg-[#F6F7F9] text-muted border-line'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  connected ? 'bg-success animate-pulse' : 'bg-muted'
-                }`}
-              />
-              {connected ? 'Live' : 'Sync'}
-            </span>
-          </div>
+      {/* Squad Invite & Countdown Card matching Campus-Gate-UI */}
+      <Card className="p-5 text-center space-y-3">
+        <div>
+          <h2 className="text-[20px] font-extrabold text-ink">{squad.name}</h2>
+          <p className="text-[12px] text-muted mt-0.5">{squad.windowLabel}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-line font-semibold text-ink">
-            <Clock className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-            {isLocked ? t('squad.locked') : `${t('squad.locksIn')} ${formatCountdown(secondsRemaining)}`}
-          </div>
-          <div className="text-muted font-medium">
-            {squad.totals.memberCount}/{squad.maxMembers} members • {squad.totals.paidCount} paid
-          </div>
-        </div>
-
-        {/* Invite link + QR + Share on WhatsApp */}
-        <div className="pt-2 border-t border-line space-y-2.5">
-          <div className="flex items-center justify-between gap-2 bg-white border border-line rounded-xl px-2.5 py-2">
-            <div className="min-w-0">
-              <div className="text-[11px] text-muted">Invite code: <span className="font-bold text-ink">{squad.inviteCode}</span></div>
-              <div className="text-[12px] text-ink font-mono truncate">{inviteUrl}</div>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyInvite}
-              aria-label="Copy invite link"
-              className="p-2 rounded-lg bg-[#F6F7F9] hover:bg-tint text-ink shrink-0"
-            >
-              {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
-            </button>
-          </div>
-
-          <div className="flex gap-2">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E7F4F] text-white text-[13px] font-semibold hover:opacity-95"
-            >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              {t('squad.shareWhatsapp')}
-            </a>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setQrOpen((v) => !v)}
-              className="shrink-0"
-            >
-              <QrCode className="w-4 h-4" aria-hidden="true" />
-              {qrOpen ? 'Hide QR' : 'QR'}
-            </Button>
-          </div>
-
-          {qrOpen && (
-            <div className="p-3 bg-white border border-line rounded-xl flex flex-col items-center gap-2">
-              <QRCodeSVG value={inviteUrl} size={136} level="M" includeMargin />
-              <span className="text-[11px] text-muted">Roommate scans to open /join/{squad.inviteCode}</span>
-            </div>
+        <p className="text-[13px] text-muted">
+          {isLocked ? (
+            <strong className="text-danger">{t('squad.locked')}</strong>
+          ) : (
+            <>
+              {t('squad.locksIn')}{' '}
+              <strong className="text-ink tabular-nums">{formatCountdown(secondsRemaining)}</strong>
+            </>
           )}
+          {' · '}
+          {squad.totals.memberCount}/{squad.maxMembers} members · {squad.totals.paidCount} paid
+        </p>
+
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => setQrOpen((v) => !v)}
+          className="mx-auto"
+        >
+          <QrCode className="w-4 h-4" aria-hidden="true" />
+          Invite · {squad.inviteCode} · {qrOpen ? 'Hide QR' : 'Show QR'}
+        </Button>
+
+        {qrOpen && (
+          <div className="pt-2 flex flex-col items-center gap-2">
+            <div className="p-3 bg-white border border-line rounded-2xl inline-block">
+              <QRCodeSVG value={inviteUrl} size={150} level="M" includeMargin />
+            </div>
+            <span className="text-[11px] text-muted font-mono break-all">{inviteUrl}</span>
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <Button type="button" variant="secondary" size="sm" onClick={handleCopyInvite}>
+            {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+            Copy link
+          </Button>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] text-[12px] font-semibold text-ink"
+          >
+            <MessageCircle className="w-4 h-4 text-success" aria-hidden="true" />
+            WhatsApp
+          </a>
         </div>
       </Card>
 
-      {/* Member Actions for Current Student */}
+      {/* Live Member List with peach .avatar badges */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[16px] font-bold text-ink">{t('squad.membersHeading')}</h3>
+          <span className="text-[13px] font-bold text-ink">
+            Total <PriceText value={squad.totals.squadTotal} />
+          </span>
+        </div>
+
+        <div className="divide-y divide-[#EEEEEE]">
+          {squad.members.map((member) => {
+            const isMe = Number(member.userId) === Number(user?.sub);
+            return (
+              <div key={member.userId} className="py-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[#FFE4CE] text-ink flex items-center justify-center text-[13px] font-bold shrink-0">
+                      {member.initials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[14px] font-bold text-ink truncate">
+                          {member.name}
+                        </span>
+                        {isMe && <Badge tone="neutral" className="!py-0 !px-2 !text-[10px]">You</Badge>}
+                      </div>
+                      <p className="text-[12px] text-muted truncate">
+                        {member.room} · {member.items.length} items
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <PriceText value={member.shareAmount} className="text-[14px] font-bold" />
+                    <StatusChip color={member.paid ? 'green' : 'amber'}>
+                      {member.paid ? t('squad.paid') : t('squad.notPaid')}
+                    </StatusChip>
+                  </div>
+                </div>
+
+                {member.items.length === 0 ? (
+                  <p className="text-[12px] text-muted italic pl-12">{t('squad.noItemsYet')}</p>
+                ) : (
+                  <div className="pl-12 space-y-1">
+                    {member.items.map((it) => (
+                      <div
+                        key={`${member.userId}-${it.restaurantId}-${it.itemId}`}
+                        className="flex items-center justify-between gap-2 text-[12px] text-muted"
+                      >
+                        <span className="truncate">
+                          {it.qty} × {it.name} ({it.restaurantName})
+                        </span>
+                        <span className="shrink-0 font-medium text-ink">
+                          Rs {Math.round(it.price * it.qty)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
       {me && !me.paid && !isLocked && (
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="space-y-2.5">
+          {me.items.length > 0 && (
+            <Button
+              onClick={() => setUpiSheetOpen(true)}
+              disabled={payMut.isPending}
+              className="w-full"
+            >
+              <Wallet className="w-4 h-4" aria-hidden="true" />
+              {t('squad.payMyShare')} · Rs {Math.round(me.shareAmount)}
+            </Button>
+          )}
           <Button
-            variant="secondary"
+            variant={me.items.length === 0 ? 'primary' : 'secondary'}
             onClick={() => setAddSheetOpen(true)}
             className="w-full"
           >
-            <PlusCircle className="w-4 h-4 text-accent" aria-hidden="true" />
+            <PlusCircle className="w-4 h-4" aria-hidden="true" />
             {t('squad.addMyItems')}
-          </Button>
-          <Button
-            onClick={() => setUpiSheetOpen(true)}
-            disabled={me.items.length === 0 || payMut.isPending}
-            className="w-full"
-          >
-            <Wallet className="w-4 h-4" aria-hidden="true" />
-            {t('squad.payMyShare')}
           </Button>
         </div>
       )}
 
       {me?.paid && me.order && (
-        <Card className="p-3.5 bg-emerald-50 border-success/30 flex items-center justify-between gap-2">
+        <Card className="p-4 bg-successSoft border-success/25 flex items-center justify-between gap-2">
           <div>
-            <div className="text-[13px] font-bold text-success">Your share is paid!</div>
+            <div className="text-[14px] font-bold text-success">Your share is paid!</div>
             <div className="text-[12px] text-ink">
-              Gate OTP: <span className="font-mono font-bold tracking-wider">{me.order.otp}</span>
+              Gate OTP <span className="font-mono font-bold tracking-wider">{me.order.otp}</span>
             </div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/app/track/${me.order.id}`)}>
@@ -338,83 +386,14 @@ export function SquadPage() {
         </Card>
       )}
 
-      {/* Live Member List */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-bold text-ink">{t('squad.membersHeading')}</h2>
-          <div className="text-[12px] text-muted">
-            Squad Total: <PriceText value={squad.totals.squadTotal} className="text-[13px]" />
-          </div>
-        </div>
-
-        {squad.members.map((member) => {
-          const isMe = Number(member.userId) === Number(user?.sub);
-          return (
-            <Card key={member.userId} className="p-3.5 space-y-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${
-                      isMe ? 'bg-accent text-white' : 'bg-[#F0F2F5] text-ink'
-                    }`}
-                  >
-                    {member.initials}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[14px] font-bold text-ink truncate">{member.name}</span>
-                      {isMe && <Badge tone="accent" className="text-[10px]">You</Badge>}
-                    </div>
-                    <div className="text-[12px] text-muted truncate">{member.room}</div>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0 space-y-1">
-                  <PriceText value={member.shareAmount} className="text-[14px] block" />
-                  <StatusChip color={member.paid ? 'green' : 'amber'}>
-                    {member.paid ? t('squad.paid') : t('squad.notPaid')}
-                  </StatusChip>
-                </div>
-              </div>
-
-              {member.items.length === 0 ? (
-                <div className="text-[12px] text-muted italic border-t border-line pt-2">
-                  {t('squad.noItemsYet')}
-                </div>
-              ) : (
-                <div className="border-t border-line pt-2 space-y-1">
-                  {member.items.map((it) => (
-                    <div
-                      key={`${member.userId}-${it.restaurantId}-${it.itemId}`}
-                      className="flex items-center justify-between gap-2 text-[12px]"
-                    >
-                      <span className="text-ink truncate">
-                        {it.qty} × {it.name}{' '}
-                        <span className="text-muted">({it.restaurantName})</span>
-                      </span>
-                      <span className="text-muted font-medium shrink-0">
-                        Rs {Math.round(it.price * it.qty)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Add My Items Bottom Sheet */}
+      {/* Add My Items Sheet */}
       <Sheet open={addSheetOpen} onClose={() => setAddSheetOpen(false)} title={t('squad.addMyItems')}>
         <div className="space-y-3">
           <p className="text-[13px] text-muted">
-            Pick dishes from approved Campus kitchens or let AI Captain build your share. Every change updates your roommates live.
+            Pick dishes from Campus kitchens or ask AI Captain. Changes sync live to every roommate.
           </p>
 
-          <Button
-            className="w-full justify-start"
-            onClick={() => prepareSquadBrowsing('/app/home')}
-          >
+          <Button className="w-full justify-start" onClick={() => prepareSquadBrowsing('/app/home')}>
             <Store className="w-4 h-4" aria-hidden="true" />
             Browse Campus Kitchens
           </Button>
@@ -430,8 +409,8 @@ export function SquadPage() {
 
           {cartTotalItems > 0 && (
             <Button
-              variant="ghost"
-              className="w-full border border-line"
+              variant="secondary"
+              className="w-full"
               disabled={syncCartMut.isPending}
               onClick={() =>
                 syncCartMut.mutate(
@@ -456,9 +435,9 @@ export function SquadPage() {
         title={t('checkout.upiSheetTitle')}
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-tint border border-accent/20 flex items-center justify-between">
-            <span className="text-[13px] text-ink font-medium">Your Squad Share (Window)</span>
-            <PriceText value={me?.shareAmount || 0} className="text-[18px] text-accent" />
+          <div className="p-3.5 rounded-[14px] bg-tint flex items-center justify-between">
+            <span className="text-[14px] font-semibold text-ink">Your Squad Share</span>
+            <PriceText value={me?.shareAmount || 0} className="text-[18px] font-extrabold" />
           </div>
 
           <div className="space-y-2">
@@ -468,18 +447,17 @@ export function SquadPage() {
                 type="button"
                 disabled={spinning}
                 onClick={() => setUpiApp(opt)}
-                className={`w-full px-3 py-2.5 rounded-xl border text-left text-[13px] font-medium flex items-center justify-between ${
-                  upiApp === opt ? 'border-accent bg-tint text-ink' : 'border-line bg-white text-muted'
+                className={`w-full px-3.5 py-3 rounded-xl border text-left text-[14px] font-semibold ${
+                  upiApp === opt ? 'border-dark bg-dark text-white' : 'border-line text-ink hover:bg-[#F3F4F5]'
                 }`}
               >
-                <span>{opt}</span>
-                {upiApp === opt && <Badge tone="accent">Selected</Badge>}
+                {opt}
               </button>
             ))}
           </div>
 
           <div className="flex items-center gap-2 text-[12px] text-muted">
-            <ShieldCheck className="w-4 h-4 text-success shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
             <span>Creates your own individual gate order & OTP linked to {squad.name}.</span>
           </div>
 

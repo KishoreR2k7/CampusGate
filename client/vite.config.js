@@ -29,11 +29,13 @@ export default defineConfig({
       '/api': {
         target: 'http://server:4000',
         changeOrigin: true,
+        xfwd: true,
       },
       '/socket.io': {
         target: 'http://server:4000',
         ws: true,
         changeOrigin: true,
+        xfwd: true,
       },
     },
   },

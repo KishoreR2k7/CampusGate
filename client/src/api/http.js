@@ -5,7 +5,7 @@ function resolveApiUrl() {
   if (!configured) return '/api';
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
-    if (configured.includes('localhost') && host !== 'localhost' && host !== '127.0.0.1') {
+    if (configured.includes('localhost') && host !== 'localhost') {
       return '/api';
     }
   }

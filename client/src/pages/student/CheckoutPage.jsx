@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Clock, Info, Loader2, ShieldCheck, Wallet } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Clock, Info, Loader2, ShieldCheck, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
 import { getCartSummary, useCartStore } from '../../store/cartStore';
-import { Badge, Button, Card, PriceText, Sheet, Skeleton, useToast } from '../../components/ui';
+import { Button, Card, PriceText, Sheet, Skeleton, StatusChip, useToast } from '../../components/ui';
 
 function formatSlotTime(iso) {
   return new Intl.DateTimeFormat('en-IN', {
@@ -112,17 +112,22 @@ export function CheckoutPage() {
   if (createdOrder) {
     return (
       <div className="p-4 space-y-4">
-        <Card className="p-5 text-center space-y-3 bg-emerald-50/50 border-success/30">
-          <CheckCircle2 className="w-10 h-10 text-success mx-auto" />
-          <h1 className="text-[20px] font-bold text-ink">{t('checkout.successTitle')}</h1>
+        <Card className="p-5 text-center space-y-3 bg-successSoft/70 border-success/25">
+          <CheckCircle2 className="w-11 h-11 text-success mx-auto" aria-hidden="true" />
+          <h1 className="text-[22px] font-extrabold text-ink">{t('checkout.successTitle')}</h1>
           <div className="text-[13px] text-muted">
             Order #{createdOrder.id} • {createdOrder.legsCount} parcel leg(s) • {createdOrder.paymentRef}
           </div>
-          <div className="p-3 rounded-xl bg-white border border-line">
-            <div className="text-[12px] text-muted">Gate Pickup OTP</div>
-            <div className="text-[22px] font-bold tracking-widest text-accent">{createdOrder.otp}</div>
+          <div className="p-4 rounded-[14px] bg-white border border-line">
+            <div className="text-[12px] text-muted font-medium">Gate Pickup OTP</div>
+            <div className="text-[28px] font-extrabold tracking-widest text-accent mt-0.5">
+              {createdOrder.otp}
+            </div>
           </div>
-          <Button className="w-full" onClick={() => navigate(`/app/track/${createdOrder.id}`, { replace: true })}>
+          <Button
+            className="w-full"
+            onClick={() => navigate(`/app/track/${createdOrder.id}`, { replace: true })}
+          >
             {t('checkout.viewOrders')}
           </Button>
         </Card>
@@ -145,27 +150,28 @@ export function CheckoutPage() {
 
   return (
     <div className="p-4 space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => navigate('/app/cart')}
           aria-label={t('common.back')}
-          className="p-1.5 rounded-lg border border-line bg-white hover:border-accent"
+          className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-[#F3F4F5] grid place-items-center"
         >
-          <ArrowLeft className="w-4 h-4 text-ink" />
+          <ChevronLeft className="w-5 h-5 text-ink" />
         </button>
-        <h1 className="text-[20px] font-bold text-ink">{t('checkout.title')}</h1>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.6px] text-ink">
+          {t('checkout.title')}
+        </h1>
       </div>
 
-      {/* 4-parcel confirmation notice */}
-      <Card className="p-3.5 bg-tint border-accent/25 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-accentText shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-[12px] font-medium text-ink">{t('checkout.ruleNotice')}</p>
-      </Card>
+      {/* 4-parcel notice styled as .hint */}
+      <div className="p-3.5 rounded-[14px] bg-tint flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-[13px] font-medium text-ink">{t('checkout.ruleNotice')}</p>
+      </div>
 
-      {/* Cut-off Blocked Suggestion Banner */}
       {cutoffSuggestion && (
-        <Card className="p-3.5 bg-amber-50 border-warning/35 space-y-2">
+        <Card className="p-4 bg-waitSoft border-warning/30 space-y-2.5">
           <div className="text-[13px] font-bold text-warningText">{cutoffSuggestion.message}</div>
           <div className="flex flex-wrap gap-2">
             {cutoffSuggestion.nextWindow && (
@@ -193,9 +199,8 @@ export function CheckoutPage() {
         </Card>
       )}
 
-      {/* Slot Picker */}
       {mode === 'window' && (
-        <section className="space-y-2.5">
+        <Card className="p-4 space-y-3">
           <h2 className="text-[16px] font-bold text-ink">{t('checkout.slotTitle')}</h2>
           {slotsLoading ? (
             <Skeleton className="h-24 w-full" />
@@ -209,28 +214,30 @@ export function CheckoutPage() {
                     type="button"
                     disabled={!slot.eligible}
                     onClick={() => setSelectedSlotId(slot.id)}
-                    className={`w-full text-left p-3.5 rounded-xl border transition-colors ${
+                    className={`w-full text-left p-3.5 rounded-[14px] border transition-colors ${
                       !slot.eligible
-                        ? 'bg-[#F6F7F9] border-line opacity-60 cursor-not-allowed'
+                        ? 'bg-[#F6F7F9] border-line opacity-55 cursor-not-allowed'
                         : selected
-                        ? 'bg-tint/60 border-accent'
-                        : 'bg-white border-line hover:border-accent'
+                        ? 'bg-dark text-white border-dark'
+                        : 'bg-white border-line hover:bg-[#F3F4F5]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[14px] font-bold text-ink">{slot.label}</span>
-                      {slot.eligible ? (
-                        <Badge tone="success">Open</Badge>
-                      ) : (
-                        <Badge tone="warning">Closed</Badge>
-                      )}
+                      <span className="text-[14px] font-bold">{slot.label}</span>
+                      <StatusChip color={slot.eligible ? 'green' : 'amber'}>
+                        {slot.eligible ? 'Open' : 'Closed'}
+                      </StatusChip>
                     </div>
-                    <div className="text-[12px] text-muted mt-1 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-accent" />
+                    <div
+                      className={`text-[12px] mt-1 flex items-center gap-1.5 ${
+                        selected ? 'text-gray-300' : 'text-muted'
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                       <span>{formatSlotTime(slot.startsAt)}</span>
                     </div>
                     {slot.disabledReason && (
-                      <div className="text-[12px] text-warning font-medium mt-1">
+                      <div className="text-[12px] text-warningText font-semibold mt-1">
                         {slot.disabledReason}
                       </div>
                     )}
@@ -239,29 +246,29 @@ export function CheckoutPage() {
               })}
             </div>
           )}
-        </section>
+        </Card>
       )}
 
-      {/* Payment Summary & Trigger */}
       {activeQuote && (
         <Card className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-ink">{t('cart.total')}</span>
-            <PriceText value={activeQuote.total} className="text-[18px]" />
+            <span className="text-[15px] font-bold text-ink">{t('cart.total')}</span>
+            <PriceText value={activeQuote.total} className="text-[20px] font-extrabold" />
           </div>
-
+          <p className="text-[12px] text-muted">
+            Simulated UPI payment · No money will be charged.
+          </p>
           <Button
             className="w-full"
             disabled={!activeQuote.eligible || (mode === 'window' && !selectedSlotId)}
             onClick={() => setUpiSheetOpen(true)}
           >
-            <Wallet className="w-4 h-4" />
+            <Wallet className="w-4 h-4" aria-hidden="true" />
             {t('checkout.payUpi', { total: activeQuote.total })}
           </Button>
         </Card>
       )}
 
-      {/* Simulated UPI Bottom Sheet */}
       <Sheet
         open={upiSheetOpen}
         onClose={() => {
@@ -270,9 +277,9 @@ export function CheckoutPage() {
         title={t('checkout.upiSheetTitle')}
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-tint border border-accent/20 flex items-center justify-between">
+          <div className="p-3.5 rounded-[14px] bg-tint flex items-center justify-between">
             <span className="text-[14px] font-semibold text-ink">{t('cart.total')}</span>
-            <PriceText value={activeQuote?.total || 0} className="text-[18px]" />
+            <PriceText value={activeQuote?.total || 0} className="text-[20px] font-extrabold" />
           </div>
 
           <div className="space-y-2">
@@ -282,8 +289,10 @@ export function CheckoutPage() {
                   key={opt}
                   type="button"
                   onClick={() => setUpiApp(opt)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-[13px] font-medium ${
-                    upiApp === opt ? 'border-accent bg-tint/60 text-ink font-semibold' : 'border-line text-muted'
+                  className={`w-full text-left px-3.5 py-3 rounded-xl border text-[14px] font-semibold ${
+                    upiApp === opt
+                      ? 'border-dark bg-dark text-white'
+                      : 'border-line text-ink hover:bg-[#F3F4F5]'
                   }`}
                 >
                   {opt}
@@ -293,7 +302,7 @@ export function CheckoutPage() {
           </div>
 
           <div className="flex items-center gap-1.5 text-[12px] text-muted">
-            <ShieldCheck className="w-4 h-4 text-success shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
             <span>Simulated UPI only — never places a real Swiggy order</span>
           </div>
 
@@ -304,7 +313,7 @@ export function CheckoutPage() {
           >
             {simulatingSpinner || placeOrderMut.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 {t('checkout.processing')}
               </>
             ) : (
