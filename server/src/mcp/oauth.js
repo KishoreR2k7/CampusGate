@@ -80,9 +80,9 @@ export class DbOAuthProvider {
     await this.db.query(
       `INSERT INTO mcp_tokens (provider, oauth_state, connected_by)
        VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE
-         oauth_state = VALUES(oauth_state),
-         connected_by = COALESCE(VALUES(connected_by), connected_by)`,
+       ON CONFLICT (provider) DO UPDATE SET
+         oauth_state = EXCLUDED.oauth_state,
+         connected_by = COALESCE(EXCLUDED.connected_by, mcp_tokens.connected_by)`,
       [this.provider, this._pendingState, this.actorUserId]
     );
     return this._pendingState;
@@ -98,9 +98,9 @@ export class DbOAuthProvider {
     await this.db.query(
       `INSERT INTO mcp_tokens (provider, client_info_json, connected_by)
        VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE
-         client_info_json = VALUES(client_info_json),
-         connected_by = COALESCE(VALUES(connected_by), connected_by)`,
+       ON CONFLICT (provider) DO UPDATE SET
+         client_info_json = EXCLUDED.client_info_json,
+         connected_by = COALESCE(EXCLUDED.connected_by, mcp_tokens.connected_by)`,
       [this.provider, encrypted, this.actorUserId]
     );
   }
@@ -114,8 +114,8 @@ export class DbOAuthProvider {
     await this.db.query(
       `INSERT INTO mcp_tokens (provider, discovery_json)
        VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE
-         discovery_json = VALUES(discovery_json)`,
+       ON CONFLICT (provider) DO UPDATE SET
+         discovery_json = EXCLUDED.discovery_json`,
       [this.provider, JSON.stringify(state)]
     );
   }
@@ -125,10 +125,10 @@ export class DbOAuthProvider {
     await this.db.query(
       `INSERT INTO mcp_tokens (provider, code_verifier_enc, oauth_state, connected_by)
        VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE
-         code_verifier_enc = VALUES(code_verifier_enc),
-         oauth_state = COALESCE(VALUES(oauth_state), oauth_state),
-         connected_by = COALESCE(VALUES(connected_by), connected_by)`,
+       ON CONFLICT (provider) DO UPDATE SET
+         code_verifier_enc = EXCLUDED.code_verifier_enc,
+         oauth_state = COALESCE(EXCLUDED.oauth_state, mcp_tokens.oauth_state),
+         connected_by = COALESCE(EXCLUDED.connected_by, mcp_tokens.connected_by)`,
       [this.provider, enc, this._pendingState, this.actorUserId]
     );
   }
@@ -183,15 +183,15 @@ export class DbOAuthProvider {
          code_verifier_enc, oauth_state, connected_by
        )
        VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?)
-       ON DUPLICATE KEY UPDATE
-         access_token_enc = VALUES(access_token_enc),
-         refresh_token_enc = VALUES(refresh_token_enc),
-         token_type = VALUES(token_type),
-         scope = COALESCE(VALUES(scope), scope),
-         expires_at = VALUES(expires_at),
+       ON CONFLICT (provider) DO UPDATE SET
+         access_token_enc = EXCLUDED.access_token_enc,
+         refresh_token_enc = EXCLUDED.refresh_token_enc,
+         token_type = EXCLUDED.token_type,
+         scope = COALESCE(EXCLUDED.scope, mcp_tokens.scope),
+         expires_at = EXCLUDED.expires_at,
          code_verifier_enc = NULL,
          oauth_state = NULL,
-         connected_by = COALESCE(VALUES(connected_by), connected_by)`,
+         connected_by = COALESCE(EXCLUDED.connected_by, mcp_tokens.connected_by)`,
       [
         this.provider,
         accessEnc,

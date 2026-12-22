@@ -53,9 +53,9 @@ afterAll(async () => {
   );
   await pool.query(
     `UPDATE combo_legs cl
-     INNER JOIN orders o ON o.id = cl.order_id
-     SET cl.run_id = NULL, cl.ready_by = NULL, cl.prep_start_at = NULL, cl.status = 'pending'
-     WHERE o.window_instance_id = 1`
+     SET run_id = NULL, ready_by = NULL, prep_start_at = NULL, status = 'pending'
+     FROM orders o
+     WHERE o.id = cl.order_id AND o.window_instance_id = 1`
   );
   await pool.query(`DELETE FROM alerts WHERE order_id IN (SELECT id FROM orders WHERE window_instance_id = 1)`);
   await pool.query(`DELETE FROM runs WHERE window_instance_id = 1`);

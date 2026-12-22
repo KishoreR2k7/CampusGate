@@ -35,7 +35,9 @@ async function resolveActiveWindowInstance(campusId = 1, explicitId = null) {
      FROM window_instances wi
      INNER JOIN windows w ON w.id = wi.window_id
      WHERE w.campus_id = ?
-     ORDER BY (ord_cnt >= 10) DESC, FIELD(wi.status, 'open', 'cutoff', 'dispatched', 'closed'), wi.id ASC
+     ORDER BY CASE WHEN (SELECT COUNT(*) FROM orders o WHERE o.window_instance_id = wi.id) >= 10 THEN 0 ELSE 1 END,
+              CASE wi.status WHEN 'open' THEN 1 WHEN 'cutoff' THEN 2 WHEN 'dispatched' THEN 3 WHEN 'closed' THEN 4 ELSE 5 END,
+              wi.id ASC
      LIMIT 1`,
     [campusId]
   );
@@ -64,9 +66,9 @@ export async function resetTonightDemo(campusId = 1, req = null) {
   );
   await pool.query(
     `UPDATE combo_legs cl
-     INNER JOIN orders o ON o.id = cl.order_id
-     SET cl.run_id = NULL, cl.ready_by = NULL, cl.prep_start_at = NULL, cl.status = 'pending'
-     WHERE o.window_instance_id = ?`,
+     SET run_id = NULL, ready_by = NULL, prep_start_at = NULL, status = 'pending'
+     FROM orders o
+     WHERE o.id = cl.order_id AND o.window_instance_id = ?`,
     [wiId]
   );
   await pool.query(`DELETE FROM runs WHERE window_instance_id = ?`, [wiId]);
@@ -248,7 +250,7 @@ export async function demoTriggerUncollected(
   await pool.query(
     `UPDATE orders
      SET status = 'at_gate',
-         at_gate_at = DATE_SUB(NOW(), INTERVAL ? MINUTE),
+         at_gate_at = NOW() - (?::numeric * INTERVAL '1 minute'),
          reminded_20m = FALSE,
          shelf_no = COALESCE(shelf_no, 'G-01')
      WHERE id = ?`,

@@ -107,7 +107,7 @@ export async function createCampusAdmin(payload, req) {
     return created;
   } catch (err) {
     await conn.rollback();
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
       throw new AdminServiceError(409, 'CAMPUS_EXISTS', 'A campus with this name already exists');
     }
     throw err;
@@ -162,7 +162,7 @@ export async function addBlockAdmin(campusId, name, req) {
     if (req) await audit(req, 'admin.block.create', 'hostel_blocks', String(created.id), null, created);
     return created;
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
       throw new AdminServiceError(409, 'BLOCK_EXISTS', 'Block already exists on this campus');
     }
     throw err;
@@ -201,7 +201,7 @@ export async function listUsersAdmin({ search = '', role = '', campusId = '' } =
 
   if (search.trim()) {
     const like = `%${search.trim()}%`;
-    where.push(`(u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)`);
+    where.push(`(u.name ILIKE ? OR u.email ILIKE ? OR u.phone ILIKE ?)`);
     params.push(like, like, like);
   }
   if (role && role !== 'all') {
@@ -222,7 +222,14 @@ export async function listUsersAdmin({ search = '', role = '', campusId = '' } =
      LEFT JOIN campuses c ON c.id = u.campus_id
      LEFT JOIN hostel_blocks hb ON hb.id = u.hostel_block_id
      ${clause}
-     ORDER BY FIELD(u.role, 'super_admin','ops','warden','gate_staff','student'), u.id ASC
+     ORDER BY CASE u.role
+       WHEN 'super_admin' THEN 1
+       WHEN 'ops' THEN 2
+       WHEN 'warden' THEN 3
+       WHEN 'gate_staff' THEN 4
+       WHEN 'student' THEN 5
+       ELSE 6
+     END, u.id ASC
      LIMIT 200`,
     params
   );
@@ -271,7 +278,7 @@ export async function createUserAdmin(payload, req) {
     if (req) await audit(req, 'admin.user.create', 'users', String(ins.insertId), null, created);
     return created;
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
       throw new AdminServiceError(409, 'USER_EXISTS', 'Email or phone is already registered');
     }
     throw err;
@@ -364,7 +371,7 @@ export async function createRestaurantAdmin(payload, req) {
     if (req) await audit(req, 'admin.restaurant.create', 'restaurants', String(ins.insertId), null, created);
     return created;
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
       throw new AdminServiceError(409, 'RESTAURANT_EXISTS', 'Restaurant MCP ID already exists');
     }
     throw err;
@@ -432,7 +439,7 @@ export async function importRestaurantsFromMcp({ query = '', vegOnly = false, ca
     await pool.query(
       `INSERT INTO restaurants (mcp_restaurant_id, name, cuisine, veg_only, lat, lng, avg_prep_min, rating, image_url)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name), cuisine = VALUES(cuisine), lat = VALUES(lat), lng = VALUES(lng), avg_prep_min = VALUES(avg_prep_min)`,
+       ON CONFLICT (mcp_restaurant_id) DO UPDATE SET name = EXCLUDED.name, cuisine = EXCLUDED.cuisine, lat = EXCLUDED.lat, lng = EXCLUDED.lng, avg_prep_min = EXCLUDED.avg_prep_min`,
       [
         mcpId,
         r.name,
@@ -451,8 +458,9 @@ export async function importRestaurantsFromMcp({ query = '', vegOnly = false, ca
     if (campusId) {
       const [[row]] = await pool.query(`SELECT id FROM restaurants WHERE mcp_restaurant_id = ? LIMIT 1`, [mcpId]);
       await pool.query(
-        `INSERT IGNORE INTO campus_restaurants (campus_id, restaurant_id, approved, approved_by, approved_at)
-         VALUES (?, ?, TRUE, ?, NOW())`,
+        `INSERT INTO campus_restaurants (campus_id, restaurant_id, approved, approved_by, approved_at)
+         VALUES (?, ?, TRUE, ?, NOW())
+         ON CONFLICT (campus_id, restaurant_id) DO NOTHING`,
         [campusId, row.id, req?.user?.sub || null]
       );
     }
@@ -484,11 +492,11 @@ export async function listAuditLogsAdmin({ actor = '', action = '', entity = '',
 
   if (actor.trim()) {
     const like = `%${actor.trim()}%`;
-    where.push(`(u.name LIKE ? OR u.email LIKE ? OR CAST(a.actor_id AS CHAR) = ?)`);
+    where.push(`(u.name ILIKE ? OR u.email ILIKE ? OR CAST(a.actor_id AS TEXT) = ?)`);
     params.push(like, like, actor.trim());
   }
   if (action.trim()) {
-    where.push(`a.action LIKE ?`);
+    where.push(`a.action ILIKE ?`);
     params.push(`%${action.trim()}%`);
   }
   if (entity.trim()) {
@@ -496,7 +504,7 @@ export async function listAuditLogsAdmin({ actor = '', action = '', entity = '',
     params.push(entity.trim());
   }
   if (date.trim()) {
-    where.push(`DATE(a.created_at) = ?`);
+    where.push(`(a.created_at AT TIME ZONE 'Asia/Kolkata')::date = ?`);
     params.push(date.trim());
   }
 

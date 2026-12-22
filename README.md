@@ -25,7 +25,7 @@ flowchart LR
     Realtime["Socket.IO Rooms + Cron<br/>squad:* · campus:*:* · user:*"]
   end
 
-  DB[("MySQL 8<br/>campusgate schema + mcp_tokens")]
+  DB[("PostgreSQL 16 / Supabase<br/>campusgate schema + RLS + mcp_tokens")]
   SwiggyMCP["Swiggy Food MCP<br/>https://mcp.swiggy.com/food<br/>OAuth 2.1 + PKCE"]
 
   Student <-->|HTTP / WebSocket| API
@@ -41,7 +41,7 @@ flowchart LR
 
 ## 3-Command Setup (Clean Clone)
 
-> Prerequisite: **Docker Desktop** running (no local Node or MySQL installs required).
+> Prerequisite: **Docker Desktop** running (no local Node or database installs required).
 
 ```bash
 cp .env.example .env
@@ -51,7 +51,7 @@ make seed
 
 - **App UI**: http://localhost:5173
 - **API Health**: http://localhost:4000/api/health
-- **Adminer DB UI**: http://localhost:8080 (`server: mysql`, user/pass from `.env`)
+- **Adminer DB UI**: http://localhost:8080 (`system: PostgreSQL`, `server: postgres`, user/pass/db from `.env`)
 
 ---
 
@@ -83,7 +83,7 @@ A floating **Switch role** button logs into any seeded role in one click when `D
 ## Testing & Verification
 
 ```bash
-# Server unit + integration tests (13 suites)
+# Server unit + integration tests (14 suites)
 docker compose exec -T server npm test
 
 # Playwright end-to-end hero flow in isolated Docker service
@@ -106,7 +106,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 # Visit http://localhost
 ```
 
-For Google Cloud Run + Cloud SQL MySQL 8 (private team access with Secret Manager, `--min-instances=1`, `--session-affinity`, and Cloud SQL Unix socket), see [DEPLOY.md](DEPLOY.md) and [deploy.sh](deploy.sh).
+For Vercel (Frontend) + Render (Backend) + Supabase (PostgreSQL) cloud deployment, see [DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -114,10 +114,11 @@ For Google Cloud Run + Cloud SQL MySQL 8 (private team access with Secret Manage
 
 | Variable | Default (`.env.example`) | Purpose |
 | :--- | :--- | :--- |
-| `MYSQL_ROOT_PASSWORD` | `root_campusgate_pass` | MySQL root credentials |
-| `MYSQL_DATABASE` | `campusgate` | Database schema name |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | `campusgate` / `campusgate_pass` | App DB credentials |
-| `DB_HOST` | `mysql` | MySQL hostname (`mysql` inside Compose) |
+| `POSTGRES_DB` | `campusgate` | PostgreSQL schema/database name |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `campusgate` / `campusgate_pass` | Local Postgres credentials |
+| `DB_HOST` / `DB_PORT` | `postgres` / `5432` | Postgres hostname & port (`5433:5432` exposed to host) |
+| `DATABASE_URL` | `""` | Optional full Postgres/Supabase Session Pooler URI (overrides discrete `DB_*` vars) |
+| `DB_SSL` | `auto` | TLS mode (`auto`, `true`, or `false`) |
 | `JWT_SECRET` | `campusgate-dev-jwt-secret-...` | Signs 15m access, 7d refresh & QR JWTs |
 | `MOCK_MCP` | `true` | `true` serves `/mocks/mcp/*.json`; `false` tries Live MCP with resilient fallback |
 | `SWIGGY_MCP_URL` | `https://mcp.swiggy.com/food` | Streamable HTTP MCP server endpoint |

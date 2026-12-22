@@ -30,7 +30,7 @@ export async function assignShelvesForOrders(conn, orderIds = []) {
      LEFT JOIN combo_legs cl ON cl.order_id = o.id
      LEFT JOIN runs r ON r.id = cl.run_id
      WHERE o.id IN (?)
-     GROUP BY o.id
+     GROUP BY o.id, o.shelf_no
      ORDER BY o.id ASC`,
     [orderIds]
   );
@@ -69,23 +69,23 @@ export async function getPendingAtGate(campusId) {
   }
 
   const [rows] = await pool.query(
-    `SELECT o.id AS orderId,
+    `SELECT o.id AS "orderId",
             o.status,
-            o.shelf_no AS shelfNo,
-            o.at_gate_at AS atGateAt,
-            TIMESTAMPDIFF(MINUTE, COALESCE(o.at_gate_at, o.created_at), NOW()) AS waitingMinutes,
-            u.name AS studentName,
+            o.shelf_no AS "shelfNo",
+            o.at_gate_at AS "atGateAt",
+            FLOOR(EXTRACT(EPOCH FROM (NOW() - COALESCE(o.at_gate_at, o.created_at))) / 60.0)::int AS "waitingMinutes",
+            u.name AS "studentName",
             u.room_no AS room,
-            hb.name AS hostelBlock,
-            MIN(r.run_no) AS runNo
+            hb.name AS "hostelBlock",
+            MIN(r.run_no) AS "runNo"
      FROM orders o
      INNER JOIN users u ON u.id = o.user_id
      LEFT JOIN hostel_blocks hb ON hb.id = u.hostel_block_id
      LEFT JOIN combo_legs cl ON cl.order_id = o.id
      LEFT JOIN runs r ON r.id = cl.run_id
      WHERE o.status IN ('at_gate', 'uncollected') ${campusClause}
-     GROUP BY o.id
-     ORDER BY waitingMinutes DESC, COALESCE(o.at_gate_at, o.created_at) ASC, o.id ASC`,
+     GROUP BY o.id, o.status, o.shelf_no, o.at_gate_at, o.created_at, u.name, u.room_no, hb.name
+     ORDER BY "waitingMinutes" DESC, COALESCE(o.at_gate_at, o.created_at) ASC, o.id ASC`,
     params
   );
 
@@ -114,7 +114,7 @@ async function fetchOrderSummaryForGate(connOrPool, orderId) {
      LEFT JOIN combo_legs cl ON cl.order_id = o.id
      LEFT JOIN runs r ON r.id = cl.run_id
      WHERE o.id = ?
-     GROUP BY o.id
+     GROUP BY o.id, o.user_id, o.campus_id, o.status, o.otp, o.qr_token, o.shelf_no, o.otp_attempts, o.otp_locked_until, o.at_gate_at, u.name, u.room_no, hb.name
      LIMIT 1`,
     [orderId]
   );
@@ -153,7 +153,9 @@ async function resolveAndValidateOrder({ campusId, otp, qrToken, orderId }) {
         `SELECT id, campus_id, status
          FROM orders
          WHERE otp = ?
-         ORDER BY (campus_id = ?) DESC, (status IN ('at_gate', 'uncollected')) DESC, id DESC
+         ORDER BY CASE WHEN campus_id = ? THEN 0 ELSE 1 END,
+                  CASE WHEN status IN ('at_gate', 'uncollected') THEN 0 ELSE 1 END,
+                  id DESC
          LIMIT 1`,
         [otp, campusId || 0]
       );
@@ -196,7 +198,7 @@ async function resolveAndValidateOrder({ campusId, otp, qrToken, orderId }) {
     const nextAttempts = Number(order.otp_attempts || 0) + 1;
     if (nextAttempts >= 5) {
       await pool.query(
-        `UPDATE orders SET otp_attempts = ?, otp_locked_until = DATE_ADD(NOW(), INTERVAL 5 MINUTE) WHERE id = ?`,
+        `UPDATE orders SET otp_attempts = ?, otp_locked_until = NOW() + INTERVAL '5 minutes' WHERE id = ?`,
         [nextAttempts, order.id]
       );
       throw new GateServiceError(

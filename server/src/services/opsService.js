@@ -90,17 +90,17 @@ export async function getOpsWindowMetrics(windowInstanceId, scopedCampusId) {
   const config = await getEconomicsConfig(campusId);
 
   const [[orderAgg]] = await pool.query(
-    `SELECT COUNT(*) AS ordersCount,
-            COALESCE(SUM(subtotal), 0) AS grossMerchandise,
-            COALESCE(SUM(platform_fee), 0) AS platformFeeCollected,
-            COALESCE(SUM(discount), 0) AS discountsGiven
+    `SELECT COUNT(*) AS "ordersCount",
+            COALESCE(SUM(subtotal), 0) AS "grossMerchandise",
+            COALESCE(SUM(platform_fee), 0) AS "platformFeeCollected",
+            COALESCE(SUM(discount), 0) AS "discountsGiven"
      FROM orders
      WHERE window_instance_id = ? AND status != 'cancelled'`,
     [windowInstanceId]
   );
 
   const [[parcelAgg]] = await pool.query(
-    `SELECT COUNT(*) AS parcelsCount
+    `SELECT COUNT(*) AS "parcelsCount"
      FROM combo_legs cl
      INNER JOIN orders o ON o.id = cl.order_id
      WHERE o.window_instance_id = ? AND o.status != 'cancelled' AND cl.status != 'cancelled'`,
@@ -212,13 +212,13 @@ export async function listOpsAlerts({ campusId = null, type = null } = {}) {
   const [rows] = await pool.query(
     `SELECT a.id, a.campus_id, a.order_id, a.type, a.resolved, a.created_at,
             u.name AS student_name, u.room_no AS room, o.status AS order_status,
-            GROUP_CONCAT(DISTINCT oi.name_snapshot SEPARATOR ', ') AS item_summary
+            STRING_AGG(DISTINCT oi.name_snapshot, ', ') AS item_summary
      FROM alerts a
      INNER JOIN orders o ON o.id = a.order_id
      INNER JOIN users u ON u.id = o.user_id
      LEFT JOIN order_items oi ON oi.order_id = o.id
      ${whereClause}
-     GROUP BY a.id
+     GROUP BY a.id, a.campus_id, a.order_id, a.type, a.resolved, a.created_at, u.name, u.room_no, o.status
      ORDER BY a.resolved ASC, a.id DESC
      LIMIT 50`,
     params

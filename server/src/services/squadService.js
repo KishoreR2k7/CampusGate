@@ -139,7 +139,7 @@ export async function createSquad(studentId, campusId, { name, windowInstanceId 
         inviteCode = candidate;
         break;
       } catch (err) {
-        if (err.code !== 'ER_DUP_ENTRY' || attempt === 4) throw err;
+        if ((err.code !== 'ER_DUP_ENTRY' && err.code !== '23505') || attempt === 4) throw err;
       }
     }
 
@@ -435,8 +435,9 @@ export async function joinSquadByCode(inviteCode, studentId, campusId) {
     );
 
     if (existing.length === 0) {
+      await conn.query(`SELECT id FROM squads WHERE id = ? FOR UPDATE`, [squadRow.id]);
       const [cntRows] = await conn.query(
-        `SELECT COUNT(*) AS cnt FROM squad_members WHERE squad_id = ? FOR UPDATE`,
+        `SELECT COUNT(*) AS cnt FROM squad_members WHERE squad_id = ?`,
         [squadRow.id]
       );
       if (Number(cntRows[0].cnt) >= MAX_SQUAD_MEMBERS) {

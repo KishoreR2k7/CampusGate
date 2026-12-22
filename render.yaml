@@ -29,17 +29,9 @@ services:
         generateValue: true
       - key: MCP_TOKEN_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
       - key: CLIENT_ORIGIN
         sync: false
       - key: SWIGGY_MCP_CALLBACK_URL
-        sync: false
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        sync: false
-      - key: MYSQL_DATABASE
-        sync: false
-      - key: MYSQL_USER
-        sync: false
-      - key: MYSQL_PASSWORD
         sync: false

@@ -98,9 +98,9 @@ afterAll(async () => {
   );
   await pool.query(
     `UPDATE combo_legs cl
-     INNER JOIN orders o ON o.id = cl.order_id
-     SET cl.run_id = NULL, cl.ready_by = NULL, cl.prep_start_at = NULL, cl.status = 'pending'
-     WHERE o.window_instance_id = 1`
+     SET run_id = NULL, ready_by = NULL, prep_start_at = NULL, status = 'pending'
+     FROM orders o
+     WHERE o.id = cl.order_id AND o.window_instance_id = 1`
   );
   await pool.query(`DELETE FROM runs WHERE window_instance_id = 1`);
   await pool.query(
@@ -257,7 +257,7 @@ describe('Phase 9: Gate Desk, Uncollected Cron, and Privacy-Safe Warden', () => 
     const lateOrderId = kRow[0].id;
 
     await pool.query(
-      `UPDATE orders SET status = 'at_gate', at_gate_at = DATE_SUB(NOW(), INTERVAL 16 MINUTE), reminded_20m = FALSE WHERE id = ?`,
+      `UPDATE orders SET status = 'at_gate', at_gate_at = NOW() - INTERVAL '16 minutes', reminded_20m = FALSE WHERE id = ?`,
       [lateOrderId]
     );
 
@@ -290,7 +290,7 @@ describe('Phase 9: Gate Desk, Uncollected Cron, and Privacy-Safe Warden', () => 
 
       // 20-minute second reminder check
       await pool.query(
-        `UPDATE orders SET at_gate_at = DATE_SUB(NOW(), INTERVAL 21 MINUTE), reminded_20m = FALSE WHERE id = ?`,
+        `UPDATE orders SET at_gate_at = NOW() - INTERVAL '21 minutes', reminded_20m = FALSE WHERE id = ?`,
         [lateOrderId]
       );
       const res20 = await processUncollectedOrders(new Date());

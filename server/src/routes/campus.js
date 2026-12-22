@@ -40,10 +40,10 @@ function enforceCampusIdMatchesParam(req, res, next) {
 campusRouter.get('/', authenticate, async (_req, res, next) => {
   try {
     const [campuses] = await pool.query(
-      `SELECT id, name, city, gate_name AS gateName, gate_lat AS gateLat, gate_lng AS gateLng, timezone FROM campuses ORDER BY id ASC`
+      `SELECT id, name, city, gate_name AS "gateName", gate_lat AS "gateLat", gate_lng AS "gateLng", timezone FROM campuses ORDER BY id ASC`
     );
     const [blocks] = await pool.query(
-      `SELECT id, campus_id AS campusId, name FROM hostel_blocks ORDER BY id ASC`
+      `SELECT id, campus_id AS "campusId", name FROM hostel_blocks ORDER BY id ASC`
     );
     const blocksByCampus = new Map();
     for (const b of blocks) {

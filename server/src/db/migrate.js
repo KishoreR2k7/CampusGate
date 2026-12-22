@@ -2,12 +2,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createMigrationConnection } from './pool.js';
+import { createMigrationClient } from './pool.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_MIGRATIONS_DIR = path.join(__dirname, 'migrations');
-const MIGRATION_LOCK_NAME = 'campusgate_schema_migrations';
+const MIGRATION_LOCK_KEY = 8421001;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,14 +17,14 @@ async function connectWithRetry({ maxAttempts = 15, retryDelayMs = 2000 } = {}) 
   let lastErr;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const conn = await createMigrationConnection();
-      await conn.query('SELECT 1');
-      return conn;
+      const client = await createMigrationClient();
+      await client.rawQuery('SELECT 1');
+      return client;
     } catch (err) {
       lastErr = err;
       if (attempt < maxAttempts) {
         console.warn(
-          `[migrate] Waiting for MySQL (${attempt}/${maxAttempts}): ${err.code || err.message}`
+          `[migrate] Waiting for PostgreSQL (${attempt}/${maxAttempts}): ${err.code || err.message}`
         );
         await sleep(retryDelayMs);
       }
@@ -33,27 +33,39 @@ async function connectWithRetry({ maxAttempts = 15, retryDelayMs = 2000 } = {}) 
   throw lastErr;
 }
 
+async function acquireAdvisoryLock(client, timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const res = await client.rawQuery(`SELECT pg_try_advisory_lock(${MIGRATION_LOCK_KEY}) AS acquired`);
+    if (res.rows[0]?.acquired === true) {
+      return true;
+    }
+    await sleep(500);
+  }
+  return false;
+}
+
 export async function runMigrations({ migrationsDir = DEFAULT_MIGRATIONS_DIR } = {}) {
-  const conn = await connectWithRetry();
+  const client = await connectWithRetry();
   let lockAcquired = false;
 
   try {
-    const [lockRows] = await conn.query('SELECT GET_LOCK(?, 30) AS acquired', [MIGRATION_LOCK_NAME]);
-    if (Number(lockRows[0]?.acquired) !== 1) {
-      throw new Error('Timed out acquiring MySQL migration advisory lock');
+    lockAcquired = await acquireAdvisoryLock(client, 30_000);
+    if (!lockAcquired) {
+      throw new Error('Timed out acquiring PostgreSQL migration advisory lock');
     }
-    lockAcquired = true;
 
-    await conn.query(`
-      CREATE TABLE IF NOT EXISTS schema_migrations (
+    await client.rawQuery(`
+      CREATE TABLE IF NOT EXISTS public.schema_migrations (
         version VARCHAR(120) PRIMARY KEY,
         checksum CHAR(64) NOT NULL,
-        applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      ALTER TABLE public.schema_migrations ENABLE ROW LEVEL SECURITY;
     `);
 
-    const [appliedRows] = await conn.query(
-      'SELECT version, checksum FROM schema_migrations ORDER BY version ASC'
+    const [appliedRows] = await client.query(
+      'SELECT version, checksum FROM public.schema_migrations ORDER BY version ASC'
     );
     const appliedMap = new Map(appliedRows.map((r) => [r.version, r.checksum]));
 
@@ -78,11 +90,18 @@ export async function runMigrations({ migrationsDir = DEFAULT_MIGRATIONS_DIR } =
       }
 
       console.log(`[migrate] Applying ${file} ...`);
-      await conn.query(sql);
-      await conn.query('INSERT INTO schema_migrations (version, checksum) VALUES (?, ?)', [
-        file,
-        checksum,
-      ]);
+      await client.rawQuery('BEGIN');
+      try {
+        await client.rawQuery(sql);
+        await client.query(
+          'INSERT INTO public.schema_migrations (version, checksum) VALUES (?, ?)',
+          [file, checksum]
+        );
+        await client.rawQuery('COMMIT');
+      } catch (err) {
+        await client.rawQuery('ROLLBACK').catch(() => {});
+        throw err;
+      }
       appliedNow.push(file);
       console.log(`[migrate] Applied ${file}`);
     }
@@ -95,12 +114,12 @@ export async function runMigrations({ migrationsDir = DEFAULT_MIGRATIONS_DIR } =
   } finally {
     if (lockAcquired) {
       try {
-        await conn.query('SELECT RELEASE_LOCK(?)', [MIGRATION_LOCK_NAME]);
+        await client.rawQuery(`SELECT pg_advisory_unlock(${MIGRATION_LOCK_KEY})`);
       } catch {
         // ignore unlock failure during shutdown
       }
     }
-    await conn.end().catch(() => {});
+    await client.end().catch(() => {});
   }
 }
 

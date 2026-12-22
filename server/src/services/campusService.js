@@ -119,7 +119,7 @@ export async function getApprovedCampusRestaurants(campusId, { query = '', vegOn
 
 export async function getRestaurantMenuWithFallback(restaurantId, user) {
   const [restRows] = await pool.query(
-    `SELECT r.*, cr.campus_id AS approvedCampusId, cr.approved
+    `SELECT r.*, cr.campus_id AS "approvedCampusId", cr.approved
      FROM restaurants r
      LEFT JOIN campus_restaurants cr ON cr.restaurant_id = r.id AND cr.approved = TRUE
      WHERE r.id = ?

@@ -264,10 +264,10 @@ describe('Phase 7: Socket.IO JWT & Squad Live Flow', () => {
       `SELECT id, phone FROM users WHERE campus_id = 1 AND role = 'student' AND phone != '+919840100001' ORDER BY id ASC LIMIT 9`
     );
     for (let i = 0; i < 7; i++) {
-      await pool.query(`INSERT IGNORE INTO squad_members (squad_id, user_id) VALUES (?, ?)`, [
-        squadId,
-        students[i].id,
-      ]);
+      await pool.query(
+        `INSERT INTO squad_members (squad_id, user_id) VALUES (?, ?) ON CONFLICT (squad_id, user_id) DO NOTHING`,
+        [squadId, students[i].id]
+      );
     }
     const ninthLogin = await request(app)
       .post('/api/auth/student/otp/verify')
@@ -280,7 +280,7 @@ describe('Phase 7: Socket.IO JWT & Squad Live Flow', () => {
 
     // 3. Join after lockAt is rejected with 409 SQUAD_LOCKED
     await pool.query(
-      `UPDATE squads SET lock_at = DATE_SUB(NOW(), INTERVAL 10 MINUTE) WHERE id = ?`,
+      `UPDATE squads SET lock_at = NOW() - INTERVAL '10 minutes' WHERE id = ?`,
       [squadId]
     );
     const lateLogin = await request(app)

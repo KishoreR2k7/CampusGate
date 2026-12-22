@@ -74,7 +74,7 @@ wardenRouter.get('/parcels', requirePermission('parcels.view'), async (req, res,
 
     // Strict privacy projection: student name, room, status only — never food items
     const [rows] = await pool.query(
-      `SELECT o.id, o.status, o.created_at, u.name AS studentName, u.room_no AS roomNo, hb.name AS hostelBlock
+      `SELECT o.id, o.status, o.created_at, u.name AS "studentName", u.room_no AS "roomNo", hb.name AS "hostelBlock"
        FROM orders o
        INNER JOIN users u ON u.id = o.user_id
        LEFT JOIN hostel_blocks hb ON hb.id = u.hostel_block_id
@@ -107,7 +107,7 @@ wardenRouter.post(
       await pool.query(
         `INSERT INTO campus_restaurants (campus_id, restaurant_id, approved, approved_by, approved_at)
          VALUES (?, ?, ?, ?, NOW())
-         ON DUPLICATE KEY UPDATE approved = VALUES(approved), approved_by = VALUES(approved_by), approved_at = NOW()`,
+         ON CONFLICT (campus_id, restaurant_id) DO UPDATE SET approved = EXCLUDED.approved, approved_by = EXCLUDED.approved_by, approved_at = NOW()`,
         [campusId, restaurantId, req.body.approved, req.user.sub]
       );
       await audit(req, 'restaurant.approval.update', 'campus_restaurants', `${campusId}:${restaurantId}`, beforeRows[0] || null, {
@@ -426,7 +426,7 @@ gateRouter.get('/handoffs', requirePermission('parcels.view'), async (req, res, 
       params.push(campusId);
     }
     const [rows] = await pool.query(
-      `SELECT o.id, o.status, o.otp, u.name AS studentName, u.room_no AS roomNo
+      `SELECT o.id, o.status, o.otp, u.name AS "studentName", u.room_no AS "roomNo"
        FROM orders o
        INNER JOIN users u ON u.id = o.user_id
        ${where}

@@ -85,7 +85,8 @@ export async function getNextWindow(campusId, now = getNow()) {
   const defaultStatus = isCutoffPassed ? 'cutoff' : 'open';
 
   await pool.query(
-    `INSERT IGNORE INTO window_instances (window_id, date, status) VALUES (?, ?, ?)`,
+    `INSERT INTO window_instances (window_id, date, status) VALUES (?, ?, ?)
+     ON CONFLICT (window_id, date) DO NOTHING`,
     [chosen.window.id, chosen.date, defaultStatus]
   );
 
@@ -157,7 +158,8 @@ export async function listWindowSlots(campusId, now = getNow()) {
         const defaultStatus = isTimePassed ? 'cutoff' : 'open';
 
         await pool.query(
-          `INSERT IGNORE INTO window_instances (window_id, date, status) VALUES (?, ?, ?)`,
+          `INSERT INTO window_instances (window_id, date, status) VALUES (?, ?, ?)
+           ON CONFLICT (window_id, date) DO NOTHING`,
           [w.id, parts.isoDate, defaultStatus]
         );
         const [instRows] = await pool.query(
@@ -198,14 +200,14 @@ export async function listWindowSlots(campusId, now = getNow()) {
  */
 export async function getFill(windowInstanceId) {
   const [orderRows] = await pool.query(
-    `SELECT COUNT(*) AS ordersCount
+    `SELECT COUNT(*) AS "ordersCount"
      FROM orders
      WHERE window_instance_id = ? AND status != 'cancelled'`,
     [windowInstanceId]
   );
 
   const [parcelRows] = await pool.query(
-    `SELECT COUNT(*) AS parcelsCount
+    `SELECT COUNT(*) AS "parcelsCount"
      FROM combo_legs cl
      INNER JOIN orders o ON o.id = cl.order_id
      WHERE o.window_instance_id = ? AND o.status != 'cancelled' AND cl.status != 'cancelled'`,
@@ -213,7 +215,7 @@ export async function getFill(windowInstanceId) {
   );
 
   const [runRows] = await pool.query(
-    `SELECT COUNT(*) AS runsConfirmed
+    `SELECT COUNT(*) AS "runsConfirmed"
      FROM runs
      WHERE window_instance_id = ? AND status = 'confirmed'`,
     [windowInstanceId]

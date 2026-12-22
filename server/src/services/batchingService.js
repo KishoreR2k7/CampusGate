@@ -443,9 +443,9 @@ export async function buildRuns(windowInstanceId) {
       // Safe idempotent rebuild: detach legs from unstarted runs and clear those draft runs
       await conn.query(
         `UPDATE combo_legs cl
-         INNER JOIN orders o ON o.id = cl.order_id
-         SET cl.run_id = NULL, cl.ready_by = NULL, cl.prep_start_at = NULL, cl.status = 'pending'
-         WHERE o.window_instance_id = ? AND o.status IN ('paid','batched')`,
+         SET run_id = NULL, ready_by = NULL, prep_start_at = NULL, status = 'pending'
+         FROM orders o
+         WHERE o.id = cl.order_id AND o.window_instance_id = ? AND o.status IN ('paid','batched')`,
         [windowInstanceId]
       );
       await conn.query(
@@ -495,7 +495,7 @@ export async function buildRuns(windowInstanceId) {
 
     // Determine starting run_no if appending to existing runs
     const [maxRunRow] = await conn.query(
-      `SELECT COALESCE(MAX(run_no), 0) AS maxRunNo FROM runs WHERE window_instance_id = ?`,
+      `SELECT COALESCE(MAX(run_no), 0) AS "maxRunNo" FROM runs WHERE window_instance_id = ?`,
       [windowInstanceId]
     );
     const runNoOffset = Number(maxRunRow[0].maxRunNo || 0);

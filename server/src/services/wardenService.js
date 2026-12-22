@@ -36,7 +36,7 @@ export async function getWardenTonight(campusId) {
      FROM window_instances wi
      INNER JOIN windows w ON w.id = wi.window_id
      WHERE w.campus_id = ?
-     ORDER BY (wi.date = ?) DESC, wi.date DESC, wi.id DESC
+     ORDER BY CASE WHEN wi.date = ? THEN 0 ELSE 1 END, wi.date DESC, wi.id DESC
      LIMIT 1`,
     [campusId, todayIst]
   );
@@ -45,7 +45,7 @@ export async function getWardenTonight(campusId) {
   const params = [campusId];
   let windowClause = '';
   if (wi) {
-    windowClause = 'AND (o.window_instance_id = ? OR DATE(o.created_at) = ?)';
+    windowClause = `AND (o.window_instance_id = ? OR (o.created_at AT TIME ZONE 'Asia/Kolkata')::date = ?)`;
     params.push(wi.id, todayIst);
   }
 
@@ -67,8 +67,18 @@ export async function getWardenTonight(campusId) {
      LEFT JOIN runs r ON r.id = cl.run_id
      LEFT JOIN handoffs h ON h.order_id = o.id
      WHERE o.campus_id = ? ${windowClause}
-     GROUP BY o.id
-     ORDER BY FIELD(o.status, 'uncollected', 'at_gate', 'collected', 'picked_up', 'batched', 'paid', 'fallback', 'cancelled'), o.id DESC
+     GROUP BY o.id, u.name, u.room_no, hb.id, hb.name, o.status, o.at_gate_at
+     ORDER BY CASE o.status
+       WHEN 'uncollected' THEN 1
+       WHEN 'at_gate' THEN 2
+       WHEN 'collected' THEN 3
+       WHEN 'picked_up' THEN 4
+       WHEN 'batched' THEN 5
+       WHEN 'paid' THEN 6
+       WHEN 'fallback' THEN 7
+       WHEN 'cancelled' THEN 8
+       ELSE 9
+     END, o.id DESC
      LIMIT 500`,
     params
   );
@@ -264,7 +274,7 @@ export async function updateWardenRestaurant(campusId, { restaurantId, approved 
   await pool.query(
     `INSERT INTO campus_restaurants (campus_id, restaurant_id, approved, approved_by, approved_at)
      VALUES (?, ?, ?, ?, NOW())
-     ON DUPLICATE KEY UPDATE approved = VALUES(approved), approved_by = VALUES(approved_by), approved_at = NOW()`,
+     ON CONFLICT (campus_id, restaurant_id) DO UPDATE SET approved = EXCLUDED.approved, approved_by = EXCLUDED.approved_by, approved_at = NOW()`,
     [campusId, restaurantId, approved, req?.user?.sub || null]
   );
   if (req) {
@@ -357,7 +367,7 @@ export async function inviteGateStaff(campusId, { name, email, phone, password }
     }
     return created;
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
       throw new WardenServiceError(409, 'USER_EXISTS', 'A user with this email or phone already exists');
     }
     throw err;
@@ -384,8 +394,8 @@ export async function exportWardenCsv(campusId, dateStr) {
      LEFT JOIN runs r ON r.id = cl.run_id
      LEFT JOIN handoffs h ON h.order_id = o.id
      LEFT JOIN window_instances wi ON wi.id = o.window_instance_id
-     WHERE o.campus_id = ? AND (wi.date = ? OR DATE(o.created_at) = ?)
-     GROUP BY o.id
+     WHERE o.campus_id = ? AND (wi.date = ? OR (o.created_at AT TIME ZONE 'Asia/Kolkata')::date = ?)
+     GROUP BY o.id, u.name, hb.name, u.room_no, o.status, o.at_gate_at
      ORDER BY o.id ASC`,
     [campusId, targetDate, targetDate]
   );
@@ -436,7 +446,7 @@ export async function demoFastForwardUncollected(campusId) {
   }
   const targetId = atGateRows[0].id;
   await pool.query(
-    `UPDATE orders SET at_gate_at = DATE_SUB(NOW(), INTERVAL 16 MINUTE) WHERE id = ?`,
+    `UPDATE orders SET at_gate_at = NOW() - INTERVAL '16 minutes' WHERE id = ?`,
     [targetId]
   );
   const res = await processUncollectedOrders(new Date());

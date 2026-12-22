@@ -314,7 +314,11 @@ export async function seed({ closePool = true } = {}) {
     await conn.query(
       `INSERT INTO campuses (id, name, city, gate_name, gate_lat, gate_lng, timezone)
        VALUES (1, 'BIT Sathy (Demo)', 'Sathyamangalam', 'Main Gate Security Post', 11.497000, 77.277000, 'Asia/Kolkata')
-       ON DUPLICATE KEY UPDATE city = VALUES(city), gate_name = VALUES(gate_name), gate_lat = VALUES(gate_lat), gate_lng = VALUES(gate_lng)`
+       ON CONFLICT (id) DO UPDATE
+       SET name = EXCLUDED.name, city = EXCLUDED.city, gate_name = EXCLUDED.gate_name, gate_lat = EXCLUDED.gate_lat, gate_lng = EXCLUDED.gate_lng`
+    );
+    await conn.rawQuery(
+      `SELECT setval(pg_get_serial_sequence('public.campuses', 'id'), COALESCE((SELECT MAX(id) FROM public.campuses), 1), true)`
     );
     const [campRows] = await conn.query(`SELECT id FROM campuses WHERE name = 'BIT Sathy (Demo)' LIMIT 1`);
     const campusId = campRows[0].id;
@@ -323,7 +327,7 @@ export async function seed({ closePool = true } = {}) {
     const blockNames = ['Bharathi Block', 'Kaveri Block', 'Vaigai Block'];
     for (const bName of blockNames) {
       await conn.query(
-        `INSERT IGNORE INTO hostel_blocks (campus_id, name) VALUES (?, ?)`,
+        `INSERT INTO hostel_blocks (campus_id, name) VALUES (?, ?) ON CONFLICT (campus_id, name) DO NOTHING`,
         [campusId, bName]
       );
     }
@@ -345,7 +349,7 @@ export async function seed({ closePool = true } = {}) {
       await conn.query(
         `INSERT INTO users (name, email, phone, password_hash, role, campus_id, hostel_block_id, room_no, language, status, verified_student)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
-         ON DUPLICATE KEY UPDATE name = VALUES(name), role = VALUES(role), campus_id = VALUES(campus_id)`,
+         ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, campus_id = EXCLUDED.campus_id`,
         [u[0], u[1], u[2], passwordHash, u[3], u[4], u[5], u[6], u[7], u[8]]
       );
     }
@@ -362,7 +366,7 @@ export async function seed({ closePool = true } = {}) {
       await conn.query(
         `INSERT INTO users (name, email, phone, password_hash, role, campus_id, hostel_block_id, room_no, language, status, verified_student)
          VALUES (?, ?, ?, ?, 'student', ?, ?, ?, ?, 'active', ?)
-         ON DUPLICATE KEY UPDATE name = VALUES(name), campus_id = VALUES(campus_id), hostel_block_id = VALUES(hostel_block_id), room_no = VALUES(room_no)`,
+         ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, campus_id = EXCLUDED.campus_id, hostel_block_id = EXCLUDED.hostel_block_id, room_no = EXCLUDED.room_no`,
         [sName, sEmail, phone, passwordHash, campusId, blockId, roomNo, sLang, verified]
       );
     }
@@ -379,7 +383,7 @@ export async function seed({ closePool = true } = {}) {
        VALUES
          (?, 'Daily Evening Gate (7:00-8:15 PM)', NULL, '19:00:00', '20:15:00', 30, TRUE),
          (?, 'Sunday Lunch Gate (12:30-1:30 PM)', 0, '12:30:00', '13:30:00', 30, TRUE)
-       ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time), active = TRUE`,
+       ON CONFLICT (campus_id, label) DO UPDATE SET start_time = EXCLUDED.start_time, end_time = EXCLUDED.end_time, active = TRUE`,
       [campusId, campusId]
     );
     const [dailyWinRows] = await conn.query(
@@ -394,7 +398,7 @@ export async function seed({ closePool = true } = {}) {
     await conn.query(
       `INSERT INTO window_instances (window_id, date, status)
        VALUES (?, ?, 'open')
-       ON DUPLICATE KEY UPDATE status = VALUES(status)`,
+       ON CONFLICT (window_id, date) DO UPDATE SET status = EXCLUDED.status`,
       [targetWin.windowId, todayIst]
     );
     const [wiRows] = await conn.query(
@@ -409,7 +413,7 @@ export async function seed({ closePool = true } = {}) {
       await conn.query(
         `INSERT INTO restaurants (mcp_restaurant_id, name, cuisine, veg_only, lat, lng, avg_prep_min, rating, image_url)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE name = VALUES(name), cuisine = VALUES(cuisine), lat = VALUES(lat), lng = VALUES(lng)`,
+         ON CONFLICT (mcp_restaurant_id) DO UPDATE SET name = EXCLUDED.name, cuisine = EXCLUDED.cuisine, lat = EXCLUDED.lat, lng = EXCLUDED.lng`,
         [
           r.mcpId,
           r.name,
@@ -428,7 +432,7 @@ export async function seed({ closePool = true } = {}) {
       await conn.query(
         `INSERT INTO campus_restaurants (campus_id, restaurant_id, approved, approved_by, approved_at)
          VALUES (?, ?, TRUE, ?, NOW())
-         ON DUPLICATE KEY UPDATE approved = TRUE, approved_by = VALUES(approved_by)`,
+         ON CONFLICT (campus_id, restaurant_id) DO UPDATE SET approved = TRUE, approved_by = EXCLUDED.approved_by`,
         [campusId, restId, wardenId]
       );
 
@@ -439,7 +443,7 @@ export async function seed({ closePool = true } = {}) {
         await conn.query(
           `INSERT INTO menu_items (restaurant_id, mcp_item_id, name, price, is_veg, category, available)
            VALUES (?, ?, ?, ?, ?, ?, TRUE)
-           ON DUPLICATE KEY UPDATE name = VALUES(name), price = VALUES(price), available = TRUE`,
+           ON CONFLICT (mcp_item_id) DO UPDATE SET name = EXCLUDED.name, price = EXCLUDED.price, available = TRUE`,
           [restId, mcpItemId, itemName, price, isVeg, category]
         );
         const [mRow] = await conn.query(`SELECT id, name, price FROM menu_items WHERE mcp_item_id = ? LIMIT 1`, [
@@ -463,17 +467,17 @@ export async function seed({ closePool = true } = {}) {
        VALUES
          (?, ?, ?, 'Bharathi Block 2nd Floor Squad', 'BIT-B204', ?, 'open'),
          (?, ?, ?, 'Kaveri Block Biryani Club', 'BIT-K102', ?, 'open')
-       ON DUPLICATE KEY UPDATE name = VALUES(name)`,
+       ON CONFLICT (invite_code) DO UPDATE SET name = EXCLUDED.name`,
       [campusId, karthik.id, tonightWiId, lockAt, campusId, studentRows[4].id, tonightWiId, lockAt]
     );
     const [sqRows] = await conn.query(
       `SELECT id, invite_code, owner_id FROM squads WHERE invite_code IN ('BIT-B204', 'BIT-K102')`
     );
     for (const sq of sqRows) {
-      await conn.query(`INSERT IGNORE INTO squad_members (squad_id, user_id) VALUES (?, ?)`, [sq.id, sq.owner_id]);
+      await conn.query(`INSERT INTO squad_members (squad_id, user_id) VALUES (?, ?) ON CONFLICT (squad_id, user_id) DO NOTHING`, [sq.id, sq.owner_id]);
       const peer1 = studentRows[(sq.owner_id % studentRows.length)];
       const peer2 = studentRows[((sq.owner_id + 1) % studentRows.length)];
-      await conn.query(`INSERT IGNORE INTO squad_members (squad_id, user_id) VALUES (?, ?), (?, ?)`, [
+      await conn.query(`INSERT INTO squad_members (squad_id, user_id) VALUES (?, ?), (?, ?) ON CONFLICT (squad_id, user_id) DO NOTHING`, [
         sq.id,
         peer1.id,
         sq.id,
@@ -569,8 +573,8 @@ export async function seed({ closePool = true } = {}) {
     await conn.commit();
 
     const [finalCount] = await conn.query(
-      `SELECT COUNT(*) AS totalOrders,
-              SUM(CASE WHEN mode = 'combo_run' THEN 1 ELSE 0 END) AS comboOrders
+      `SELECT COUNT(*) AS "totalOrders",
+              SUM(CASE WHEN mode = 'combo_run' THEN 1 ELSE 0 END) AS "comboOrders"
        FROM orders WHERE window_instance_id = ?`,
       [tonightWiId]
     );

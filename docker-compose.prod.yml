@@ -1,19 +1,21 @@
 services:
-  mysql:
-    image: mysql:8.0
+  postgres:
+    image: postgres:16-alpine
     restart: unless-stopped
     env_file:
       - .env.prod
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-campusgate}
+      POSTGRES_DB: ${POSTGRES_DB:-campusgate}
+      POSTGRES_USER: ${POSTGRES_USER:-campusgate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - mysql_prod_data:/var/lib/mysql
+      - pg_prod_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-campusgate} -d $${POSTGRES_DB:-campusgate}"]
       interval: 5s
       timeout: 5s
       retries: 20
-      start_period: 15s
+      start_period: 10s
     networks:
       - campusgate
 
@@ -29,11 +31,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
-      DB_HOST: mysql
-      DB_PORT: 3306
+      DB_HOST: postgres
+      DB_PORT: 5432
       COOKIE_SECURE: auto
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     networks:
       - campusgate
@@ -59,7 +61,7 @@ services:
       - campusgate
 
 volumes:
-  mysql_prod_data:
+  pg_prod_data:
 
 networks:
   campusgate:

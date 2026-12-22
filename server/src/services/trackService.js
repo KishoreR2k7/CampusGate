@@ -56,7 +56,7 @@ export async function getOrderTrackDetails(orderId, studentId) {
   let totalRuns = 0;
   if (order.window_instance_id) {
     const [cntRows] = await pool.query(
-      `SELECT COUNT(*) AS totalRuns FROM runs WHERE window_instance_id = ? AND status != 'fallback'`,
+      `SELECT COUNT(*) AS "totalRuns" FROM runs WHERE window_instance_id = ? AND status != 'fallback'`,
       [order.window_instance_id]
     );
     totalRuns = Number(cntRows[0]?.totalRuns || 0);
